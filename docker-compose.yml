@@ -1,0 +1,28 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      - VERTEX_HOST=0.0.0.0
+      - VERTEX_PORT=8000
+      - VERTEX_DATABASE_URL=sqlite:///./vertex.db
+      - VERTEX_OLLAMA_BASE_URL=http://host.docker.internal:11434
+    volumes:
+      - vertex_data:/app/backend/data
+      - vertex_models:/app/models
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  vertex_data:
+  vertex_models:

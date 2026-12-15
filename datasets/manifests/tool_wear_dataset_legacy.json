@@ -1,0 +1,31 @@
+{
+  "name": "tool_wear_dataset",
+  "version": "1.0.0-legacy",
+  "classification": "synthetic",
+  "status": "quarantined_do_not_train",
+  "source": "Legacy Conditioning-System repository (Minor1.py prototype)",
+  "license": "Unspecified / Repository Asset",
+  "download_url": null,
+  "file_path": "datasets/synthetic/tool_wear_dataset.csv",
+  "sha256_prefix": "38a8e2662168ac9e",
+  "record_count": 2000,
+  "column_count": 17,
+  "feature_schema": {
+    "cutting_force": ["CF_Feature_1", "CF_Feature_2", "CF_Feature_3", "CF_Feature_4", "CF_Feature_5"],
+    "vibration": ["Vib_Feature_1", "Vib_Feature_2", "Vib_Feature_3", "Vib_Feature_4", "Vib_Feature_5"],
+    "acoustic_emission": ["AE_Feature_1", "AE_Feature_2", "AE_Feature_3", "AE_Feature_4", "AE_Feature_5"],
+    "wear": ["VB_mm"],
+    "target": ["Wear_Class"]
+  },
+  "measurement_units": {
+    "VB_mm": "mm",
+    "Vib_Feature_1..5": "dimensionless_uniform_noise"
+  },
+  "label_definitions": {
+    "Wear_Class": {"Healthy": 580, "Moderate": 854, "Worn": 566}
+  },
+  "known_limitations": [
+    "Vib_Feature_1..5, CF_Feature_1..5, and AE_Feature_1..5 are i.i.d. uniform random noise across all three classes (means ~5.0, ~50.0, ~2.5 respectively).",
+    "Only VB_mm correlates with Wear_Class, and Minor1.py excluded VB_mm from training features."
+  ]
+}

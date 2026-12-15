@@ -1,0 +1,46 @@
+{
+  "name": "vertex_physical_vibration_v1",
+  "version": "1.0.0",
+  "classification": "synthetic",
+  "source": "VERTEX 2.0 Physical Waveform Simulator + NumPy/SciPy DSP Pipeline",
+  "license": "MIT (Project Generated)",
+  "file_path": "datasets/processed/vertex_physical_vibration_v1.csv",
+  "checksum": "08e6517546251772dbe4e7ab8bac9124061a493226db24c9320afb0176cec657",
+  "record_count": 864,
+  "schema": {
+    "rms_g": "float64",
+    "peak_g": "float64",
+    "crest_factor": "float64",
+    "kurtosis": "float64",
+    "skewness": "float64",
+    "dominant_freq_hz": "float64",
+    "spectral_centroid_hz": "float64",
+    "spectral_entropy": "float64",
+    "low_band_energy": "float64",
+    "high_band_energy": "float64",
+    "velocity_rms_mms": "float64",
+    "rpm_norm": "float64",
+    "machine_id": "object",
+    "window_idx": "int64",
+    "rpm": "float64",
+    "load_pct": "float64",
+    "wear_class": "object"
+  },
+  "units": {
+    "rms_g": "g",
+    "peak_g": "g",
+    "velocity_rms_mms": "mm/s",
+    "dominant_freq_hz": "Hz",
+    "spectral_centroid_hz": "Hz",
+    "rpm": "RPM"
+  },
+  "labels": {
+    "Healthy": 353,
+    "Moderate": 303,
+    "Severe": 208
+  },
+  "limitations": [
+    "Generated from mathematical vibration simulation; not real industrial field recordings.",
+    "Trained models evaluate simulated/consistent DSP signatures and require field validation on real hardware."
+  ]
+}

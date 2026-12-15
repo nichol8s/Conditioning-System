@@ -1,0 +1,42 @@
+{
+  "name": "VibraSense_Pro_MEGA_Dataset_40K",
+  "version": "1.0.0-legacy",
+  "classification": "synthetic",
+  "status": "quarantined_do_not_train",
+  "source": "Legacy Conditioning-System repository (origin unknown, pre-2025-10-14)",
+  "license": "Unspecified / Repository Asset",
+  "download_url": null,
+  "file_path": "datasets/synthetic/VibraSense_Pro_MEGA_Dataset_40K.csv",
+  "sha256_prefix": "429ab8f523635b46",
+  "record_count": 40000,
+  "column_count": 50,
+  "feature_schema": {
+    "identification": ["Timestamp", "Machine_ID", "Tool_ID", "Operator_ID", "Shift", "Location", "Workstation"],
+    "vibration": ["Vib_Feature_1_RMS", "Vib_Feature_2_Peak", "Vib_Feature_3_Kurtosis", "Vib_Feature_4_Skewness", "Vib_Feature_5_CrestFactor"],
+    "cutting_force": ["CF_Feature_1", "CF_Feature_2", "CF_Feature_3", "CF_Feature_4", "CF_Feature_5"],
+    "acoustic_emission": ["AE_Feature_1", "AE_Feature_2", "AE_Feature_3", "AE_Feature_4", "AE_Feature_5"],
+    "visual": ["Rust_Score", "Surface_Roughness", "Brightness", "Contrast", "Hue_Mean", "Saturation_Mean", "Value_Mean", "Texture_Energy", "Texture_Contrast", "Texture_Homogeneity"],
+    "thermal": ["Avg_Temperature_C", "Max_Temperature_C", "Temperature_Gradient", "Num_Hot_Spots", "Hot_Spot_Intensity"],
+    "environmental": ["Ambient_Temperature_C", "Humidity_Percent", "Air_Flow_Rate", "Pressure_Bar"],
+    "production_maintenance": ["Production_Rate_Percent", "Quality_Score", "Downtime_Hours", "Days_Since_Maintenance", "Maintenance_Cost_USD", "VB_Wear_mm"],
+    "targets": ["Wear_Class", "Rust_Class", "Thermal_Class"]
+  },
+  "measurement_units": {
+    "Avg_Temperature_C": "degC",
+    "Max_Temperature_C": "degC",
+    "Pressure_Bar": "bar",
+    "VB_Wear_mm": "mm",
+    "Vib_Feature_1_RMS": "arbitrary_uncalibrated_synthetic"
+  },
+  "label_definitions": {
+    "Wear_Class": {"Healthy": 19990, "Moderate": 12064, "Worn": 7946},
+    "Rust_Class": {"Clean": 25954, "Moderate": 9472, "Rusty": 4574},
+    "Thermal_Class": {"Normal": 19955, "Warm": 12130, "Overheated": 7915}
+  },
+  "known_limitations": [
+    "100% synthetic i.i.d. Gaussian rows; not real industrial measurements.",
+    "CRITICAL FLAW: Vib_Feature_1_RMS is negative for Worn (-1.77 mean) and positive for Healthy (+2.50 mean), violating physics.",
+    "CRITICAL FLAW: Vib_Feature_2_Peak is negative for Moderate (-0.49) and Worn (-2.29).",
+    "Tool_ID trajectories are non-monotonic (tools transition backward from Worn to Healthy across consecutive timestamps), invalidating RUL modeling."
+  ]
+}
