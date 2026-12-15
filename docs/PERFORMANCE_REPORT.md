@@ -1,3 +1,13 @@
+# Browser performance sample
+
+At 1440 by 900, headless Chrome on the local machine averaged 120.3 animation intervals containing WebGL drawElements calls per second over three seconds on the homepage. A separate two-second requestAnimationFrame sample averaged 120.6 callbacks per second. These are short browser measurements with the test runner allowing software WebGL. They do not identify the GPU, establish presented frame rate or measure extended lab load.
+
+The lazy motor chunk was 858.22 kB minified and 232.39 kB gzip. Vite issued a chunk size warning. The model uses merged geometry, capped device pixel ratio, static environment lighting and offscreen rendering suspension. Sustained memory use and context loss under load remain unmeasured.
+
+---
+
+## Earlier release notes
+
 # VERTEX 2.0 — Performance & Resource Report
 
 **Hardware Environment:** Windows 11, Intel Core i5, 16 GB RAM, NVIDIA GeForce RTX 3050 Laptop GPU (4096 MiB VRAM, Driver 596.49), Python 3.12.10, Node v22.14.0.

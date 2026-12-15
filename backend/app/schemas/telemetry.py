@@ -9,6 +9,7 @@ SimulationScenario = Literal[
     "misalignment",
     "bearing_fault",
     "looseness",
+    "cooling_failure",
     "overheating",
     "corrosion",
     "vibration_spike",

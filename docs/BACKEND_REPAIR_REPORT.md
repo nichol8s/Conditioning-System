@@ -1,3 +1,13 @@
+# Studio service checks
+
+Stale PID records were present when the workspace opened. No persistent FastAPI import or CORS failure was reproduced. The Windows launcher now requires both /health and /ready with database readiness. stop.ps1 verifies executable, command line and creation time before stopping a recorded process tree.
+
+Simulation endpoints reject overlapping starts and wrong-source or mismatched session operations. The active endpoint returns simulation configuration. Playback pacing uses sample count and sample rate. Disconnects clear analysis buffers and completed acquisition loops emit a session-ended event. The test fixture isolates training outputs from the operator model directory. The two pre-existing modified joblib files were retained.
+
+---
+
+## Earlier release notes
+
 # VERTEX 2.0 — Backend Repair Report
 
 ## 1. Executive Summary

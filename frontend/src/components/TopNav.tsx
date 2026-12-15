@@ -35,35 +35,36 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: "Monitor",
     items: [
-      { to: "/monitoring", label: "Live Monitoring", desc: "Real-time triaxial waveforms & telemetry", icon: <Activity className="w-4 h-4 text-[#00E5B0]" /> },
-      { to: "/analytics", label: "Signal Analytics", desc: "FFT spectrum, PSD & harmonic analysis", icon: <Waves className="w-4 h-4 text-[#00E5B0]" /> },
-      { to: "/thermal", label: "Thermal Analysis", desc: "Machine thresholds & rate of change", icon: <Thermometer className="w-4 h-4 text-[#00E5B0]" /> },
-      { to: "/assets", label: "Assets", desc: "Fleet directory, sensors & configuration", icon: <Boxes className="w-4 h-4 text-[#00E5B0]" /> },
+      { to: "/studio/monitoring", label: "Live Monitoring", desc: "Real-time triaxial waveforms & telemetry", icon: <Activity className="w-4 h-4 text-[#00E5B0]" /> },
+      { to: "/studio/analytics", label: "Signal Analytics", desc: "FFT spectrum, PSD & harmonic analysis", icon: <Waves className="w-4 h-4 text-[#00E5B0]" /> },
+      { to: "/studio/thermal", label: "Thermal Analysis", desc: "Machine thresholds & rate of change", icon: <Thermometer className="w-4 h-4 text-[#00E5B0]" /> },
+      { to: "/studio/assets", label: "Assets", desc: "Fleet directory, sensors & configuration", icon: <Boxes className="w-4 h-4 text-[#00E5B0]" /> },
     ],
   },
   {
     label: "Inspect",
     items: [
-      { to: "/vision", label: "Vision Inspection", desc: "Surface quality & corrosion screening", icon: <Eye className="w-4 h-4 text-[#00E5B0]" /> },
-      { to: "/vision#history", label: "Inspection History", desc: "Recorded visual inspection logs", icon: <Eye className="w-4 h-4 text-[#888888]" /> },
+      { to: "/studio/vision", label: "Vision Inspection", desc: "Surface quality & corrosion screening", icon: <Eye className="w-4 h-4 text-[#00E5B0]" /> },
+      { to: "/studio/vision#history", label: "Inspection History", desc: "Recorded visual inspection logs", icon: <Eye className="w-4 h-4 text-[#888888]" /> },
     ],
   },
   {
     label: "Intelligence",
     items: [
-      { to: "/maintenance", label: "Predictive Maintenance", desc: "Health history, RUL & work orders", icon: <Wrench className="w-4 h-4 text-[#00E5B0]" /> },
-      { to: "/assistant", label: "AI Assistant", desc: "VERTEX Intelligence grounded Q&A", icon: <Bot className="w-4 h-4 text-[#00E5B0]" /> },
-      { to: "/models", label: "Model Management", desc: "Registry, metrics & background training", icon: <Cpu className="w-4 h-4 text-[#00E5B0]" /> },
-      { to: "/alerts", label: "Alerts", desc: "Deduplicated incident queue & ack", icon: <AlertTriangle className="w-4 h-4 text-[#FFB547]" /> },
+      { to: "/studio/maintenance", label: "Predictive Maintenance", desc: "Health history, RUL & work orders", icon: <Wrench className="w-4 h-4 text-[#00E5B0]" /> },
+      { to: "/studio/assistant", label: "AI Assistant", desc: "VERTEX Intelligence grounded Q&A", icon: <Bot className="w-4 h-4 text-[#00E5B0]" /> },
+      { to: "/studio/models", label: "Model Management", desc: "Registry, metrics & background training", icon: <Cpu className="w-4 h-4 text-[#00E5B0]" /> },
+      { to: "/studio/alerts", label: "Alerts", desc: "Deduplicated incident queue & ack", icon: <AlertTriangle className="w-4 h-4 text-[#FFB547]" /> },
     ],
   },
   {
-    label: "Resources",
+    label: "Simulate",
     items: [
-      { to: "/simulation", label: "Simulation Lab", desc: "Physical fault synthesis & live ML", icon: <FlaskConical className="w-4 h-4 text-[#00E5B0]" /> },
-      { to: "/replay", label: "Dataset & Replay", desc: "CSV upload, mapping & playback", icon: <Database className="w-4 h-4 text-[#00E5B0]" /> },
-      { to: "/reports", label: "Reports", desc: "Export CSV & PDF diagnostics", icon: <FileBarChart2 className="w-4 h-4 text-[#00E5B0]" /> },
-      { to: "/docs", label: "Documentation", desc: "Architecture, DSP, ML & API reference", icon: <BookOpen className="w-4 h-4 text-[#00E5B0]" /> },
+      { to: "/studio/simulation", label: "Simulation Lab", desc: "Physical fault synthesis & live ML", icon: <FlaskConical className="w-4 h-4 text-[#00E5B0]" /> },
+      { to: "/studio/digital-twin", label:"Machine view",desc:"Inspect the motor template",icon:<Boxes size={16}/> },
+      { to: "/studio/replay", label: "Dataset & Replay", desc: "CSV upload, mapping & playback", icon: <Database className="w-4 h-4 text-[#00E5B0]" /> },
+      { to: "/studio/reports", label: "Reports", desc: "Export CSV & PDF diagnostics", icon: <FileBarChart2 className="w-4 h-4 text-[#00E5B0]" /> },
+      { to: "/studio/docs", label: "Documentation", desc: "Architecture, DSP, ML & API reference", icon: <BookOpen className="w-4 h-4 text-[#00E5B0]" /> },
     ],
   },
 ];
@@ -110,7 +111,7 @@ export function TopNav({
   const activeAssetId = selectedAssetId ?? assets[0]?.id ?? "";
 
   return (
-    <header ref={navRef} className="sticky top-0 z-40 border-b border-[#242424] bg-black/85 backdrop-blur-md">
+    <header ref={navRef} className="studioNav glass sticky top-2 z-40 border-b border-[#242424] bg-black/85 backdrop-blur-md">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         {/* Left: Logo */}
         <div className="flex items-center gap-4">
@@ -120,9 +121,9 @@ export function TopNav({
         </div>
 
         {/* Center: Primary Navigation */}
-        <nav className="hidden lg:flex items-center gap-1" aria-label="Primary Navigation">
+        <nav className="hidden xl:flex items-center gap-1" aria-label="Primary Navigation">
           <NavLink
-            to="/"
+            to="/studio"
             end
             className={({ isActive }) =>
               `px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
@@ -179,7 +180,7 @@ export function TopNav({
             aria-label="Select Asset"
             value={activeAssetId}
             onChange={(e) => setSelectedAssetId(e.target.value ? Number(e.target.value) : null)}
-            className="hidden xl:block max-w-[165px] truncate bg-[#111111] border border-[#242424] rounded-lg px-2.5 py-1.5 text-xs text-[#F5F5F5] focus:outline-none focus:border-[#00E5B0]"
+            className="hidden xl:block max-w-[130px] truncate bg-[#111111] border border-[#242424] rounded-lg px-2.5 py-1.5 text-xs text-[#F5F5F5] focus:outline-none focus:border-[#00E5B0]"
           >
             {assets.length === 0 ? (
               <option value="">No Assets</option>
@@ -249,7 +250,7 @@ export function TopNav({
               <div className="absolute right-0 mt-2 w-80 bg-[#111111] border border-[#242424] rounded-xl p-3 shadow-2xl">
                 <div className="flex items-center justify-between pb-2 border-b border-[#242424]">
                   <span className="text-xs font-semibold text-[#F5F5F5]">Open Alerts ({openAlerts.length})</span>
-                  <Link to="/alerts" className="text-xs text-[#00E5B0] hover:underline">
+                  <Link to="/studio/alerts" className="text-xs text-[#00E5B0] hover:underline">
                     View all
                   </Link>
                 </div>
@@ -274,7 +275,7 @@ export function TopNav({
 
           {/* Settings */}
           <Link
-            to="/settings"
+            to="/studio/settings"
             aria-label="Settings"
             className="p-2 rounded-lg bg-[#111111] border border-[#242424] hover:border-[#363636] text-[#A3A3A3] hover:text-[#F5F5F5]"
           >
@@ -286,7 +287,7 @@ export function TopNav({
             type="button"
             aria-label="Open menu"
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="lg:hidden p-2 rounded-lg bg-[#111111] border border-[#242424] text-[#F5F5F5]"
+            className="xl:hidden p-2 rounded-lg bg-[#111111] border border-[#242424] text-[#F5F5F5]"
           >
             {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
@@ -295,7 +296,7 @@ export function TopNav({
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-[#242424] bg-[#080808] px-4 py-4 space-y-4 max-h-[80vh] overflow-y-auto">
+        <div className="xl:hidden border-t border-[#242424] bg-[#080808] px-4 py-4 space-y-4 max-h-[80vh] overflow-y-auto">
           <div className="grid grid-cols-2 gap-2">
             <select
               aria-label="Mobile Select Asset"
@@ -325,7 +326,7 @@ export function TopNav({
             </select>
           </div>
 
-          <Link to="/" className="block px-3 py-2 rounded-lg bg-[#111111] border border-[#242424] text-xs font-medium text-[#F5F5F5]">
+          <Link to="/studio" className="block px-3 py-2 rounded-lg bg-[#111111] border border-[#242424] text-xs font-medium text-[#F5F5F5]">
             Overview
           </Link>
 

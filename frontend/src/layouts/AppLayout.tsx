@@ -50,10 +50,11 @@ class PageErrorBoundary extends Component<
   }
 }
 
-export function AppLayout() {
+export function StudioLayout() {
   const { selectedAssetId, setSelectedAssetId, operatingMode } = useAppStore();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const location = useLocation();
+  useEffect(()=>{document.documentElement.scrollTop=0},[location.pathname]);
   const backend = useBackendStatus();
 
   const { data: assets = [] } = useQuery({
@@ -64,7 +65,7 @@ export function AppLayout() {
   });
 
   useEffect(() => {
-    if (assets.length > 0 && selectedAssetId === null) {
+    if (assets.length > 0 && !assets.some(a=>a.id===selectedAssetId)) {
       setSelectedAssetId(assets[0].id);
     }
   }, [assets, selectedAssetId, setSelectedAssetId]);
@@ -89,7 +90,7 @@ export function AppLayout() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-black text-[#F5F5F5]">
+      <div className="studio min-h-screen flex flex-col bg-black text-[#F5F5F5]">
         <TopNav
           isOnline={backend.isOnline}
           isChecking={backend.isChecking}
@@ -106,7 +107,7 @@ export function AppLayout() {
               <span>
                 <strong className="font-mono tracking-wide">SIMULATION MODE</strong> &mdash; Synthetic waveforms &amp; simulated alerts are isolated from live hardware records.
               </span>
-              <Link to="/simulation" className="underline underline-offset-2 hover:text-white">
+              <Link to="/studio/simulation" className="underline underline-offset-2 hover:text-white">
                 Open Simulation Lab
               </Link>
             </div>
@@ -146,7 +147,7 @@ export function AppLayout() {
         <footer className="border-t border-[#242424] bg-[#080808] mt-12">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 flex flex-wrap items-center justify-between gap-4 text-xs text-[#737373]">
             <div className="flex items-center gap-3">
-              <VertexLogo compact />
+              <Link to="/">← VERTEX website</Link>
               <span>VERTEX 2.0 &bull; Industrial Intelligence Platform</span>
             </div>
             <div className="flex flex-wrap items-center gap-5">
@@ -154,10 +155,10 @@ export function AppLayout() {
                 <span className={`w-2 h-2 rounded-full ${backend.isOnline ? "bg-[#22C55E]" : "bg-[#FF4545]"}`} />
                 {backend.isOnline ? "Backend Connected" : "Backend Offline"}
               </span>
-              <Link to="/monitoring" className="hover:text-[#F5F5F5]">Monitor</Link>
-              <Link to="/simulation" className="hover:text-[#F5F5F5]">Simulation</Link>
-              <Link to="/docs" className="hover:text-[#F5F5F5]">Documentation</Link>
-              <Link to="/settings" className="hover:text-[#F5F5F5]">Settings</Link>
+              <Link to="/studio/monitoring" className="hover:text-[#F5F5F5]">Monitor</Link>
+              <Link to="/studio/simulation" className="hover:text-[#F5F5F5]">Simulation</Link>
+              <Link to="/studio/docs" className="hover:text-[#F5F5F5]">Documentation</Link>
+              <Link to="/studio/settings" className="hover:text-[#F5F5F5]">Settings</Link>
             </div>
           </div>
         </footer>

@@ -16,6 +16,12 @@ if str(ROOT_DIR) not in sys.path:
 # Configure isolated test environment BEFORE any app.database.session import
 _TEST_TMP_DIR = Path(tempfile.mkdtemp(prefix="vertex_pytest_"))
 _TEST_DB = _TEST_TMP_DIR / "test_vertex.db"
+# Bootstrap training writes artifacts and manifests. Keep tests out of the operator registry.
+(ROOT_DIR / "logs").mkdir(exist_ok=True)
+_output_dir = tempfile.TemporaryDirectory(prefix="pytest_", dir=ROOT_DIR / "logs")
+_TEST_OUTPUT = Path(_output_dir.name)
+os.environ["VERTEX_MODELS_DIR"] = str(_TEST_OUTPUT / "models")
+os.environ["VERTEX_DATASETS_DIR"] = str(_TEST_OUTPUT / "datasets")
 os.environ["VERTEX_ENV"] = "test"
 os.environ["VERTEX_DATABASE_URL"] = f"sqlite:///{_TEST_DB.as_posix()}"
 os.environ["VERTEX_SMTP_ENABLED"] = "true"

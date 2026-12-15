@@ -19,6 +19,11 @@ if (Test-Path $PidFile) {
     $stopped = @()
     foreach ($p in @($pids.backend_pid, $pids.frontend_pid)) {
         if ($p -and ($p -as [int])) {
+            $proc = Get-CimInstance Win32_Process -Filter "ProcessId = $([int]$p)" -ErrorAction SilentlyContinue
+            if (-not $proc -or $proc.CreationDate -gt ([datetime]$pids.started_at).AddSeconds(1)) { continue }
+            if ($p -eq $pids.backend_pid) {
+                if ($proc.ExecutablePath -ne (Join-Path $Root 'backend\.venv\Scripts\python.exe') -or $proc.CommandLine -notlike '*uvicorn app.main:app*') { continue }
+            } elseif ($proc.Name -ne 'node.exe' -or -not $proc.CommandLine.Contains((Join-Path $Root 'frontend\node_modules\vite\bin\vite.js'))) { continue }
             Stop-ProcessTree -ParentPid ([int]$p)
             $stopped += $p
         }

@@ -1,3 +1,17 @@
+# Browser evidence for the Studio release
+
+Playwright drove local Chrome against the running FastAPI and Vite services. Antigravity was unavailable. The test database was isolated and its model registry entries were copied only after checking artifact hashes. Run node browser.mjs from frontend with a disposable server database containing only the demonstration asset or no assets. The script writes simulated records. Use --preview to skip acquisition.
+
+Chrome loaded Space Grotesk, Inter and JetBrains Mono. Public document widths matched 1920, 1440, 1280, 1024, 768 and 390 pixels. All 15 Studio paths checked at 390 pixels fit after the assistant selector fix. The browser tested navigation, launch, return, fullscreen, orbit, zoom, pan, reset, camera presets, a housing click, bearing selection, focus, explosion and reassembly. It switched through wireframe, transparent, cutaway and thermal modes and low quality. Reduced motion and component selection without WebGL were exercised.
+
+A healthy session was paused, resumed, changed to 2100 RPM and bearing fault, reloaded, inspected with a Hamming window on Y, disconnected, reconnected and stopped. A run received 43 telemetry frames by the fault checkpoint. The deterministic assistant response for simulation record 112 matched the stored dominant frequency of 234.375 Hz rounded to 234.4 Hz, kurtosis of 1.72 and Severe prediction with confidence 0.9889. Local generative output was not verified.
+
+Screenshots are under screenshots/ with unnumbered filenames. Existing numbered images belong to prior versions. Changes after the browser run included clearing disconnected buffers, session-end notifications and resetting the stopped shaft angle. Automated checks were repeated. Browser coverage does not establish pixel correctness of every mode, sustained stability or physical device support.
+
+---
+
+## Earlier release notes
+
 # VERTEX 2.0 — Browser Inspection & E2E Test Report
 
 ## 1. Inspection Environment & Method

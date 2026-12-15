@@ -18,9 +18,14 @@ export function VisionInspectionPage() {
   const { data: history = [] } = useQuery({
     queryKey: ["vision-history", selectedAssetId],
     queryFn: () => apiFetch<Array<Record<string, unknown>>>(`/vision/inspections?asset_id=${selectedAssetId || ""}&limit=15`),
+    enabled:!!selectedAssetId,
   });
 
+  React.useEffect(()=>()=>{if(previewUrl)URL.revokeObjectURL(previewUrl)},[previewUrl])
   const onFileChange = (f: File | null) => {
+    if(loading)return
+    if(f&&!["image/png","image/jpeg","image/webp"].includes(f.type)){setErrMsg("Use a PNG, JPEG or WebP image.");return}
+    setResult(null)
     setFile(f);
     setErrMsg(null);
     setZoomed(false);
@@ -64,11 +69,11 @@ export function VisionInspectionPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <SectionCard title="Image Upload &amp; Preview" subtitle="Supports PNG, JPG, WEBP up to 25 MB">
-          <label className="block border border-dashed border-[#363636] hover:border-[#00E5B0]/60 rounded-2xl p-8 text-center cursor-pointer bg-[#080808] transition-colors">
+          <label onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();onFileChange(e.dataTransfer.files[0]||null)}} className="block focus-within:ring-2 border border-dashed border-[#363636] hover:border-[#00E5B0]/60 rounded-2xl p-8 text-center cursor-pointer bg-[#080808] transition-colors">
             <UploadCloud className="w-8 h-8 text-[#00E5B0] mx-auto mb-2" />
             <div className="text-sm font-medium text-[#F5F5F5]">Drop surface image here or click to browse</div>
             <div className="text-xs text-[#737373] mt-1">Validated for Laplacian sharpness, exposure, and specular glare</div>
-            <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => onFileChange(e.target.files?.[0] || null)} />
+            <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => onFileChange(e.target.files?.[0] || null)} />
           </label>
 
           {previewUrl && (
@@ -85,7 +90,7 @@ export function VisionInspectionPage() {
                 <img
                   src={previewUrl}
                   alt="Inspection preview"
-                  className={`mx-auto rounded-lg object-contain transition-transform ${zoomed ? "scale-150 origin-top" : "max-h-64"}`}
+                  className={`mx-auto rounded-lg object-contain transition-transform ${zoomed ? "max-w-none w-[180%]" : "max-h-64"}`}
                 />
               </div>
 

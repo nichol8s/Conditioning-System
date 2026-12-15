@@ -1,3 +1,82 @@
+# VERTEX Studio delivery
+
+Start with `.\START_VERTEX.bat` on Windows. Visit http://127.0.0.1:5173/ and launch Studio. Run `.\scripts\test.ps1` for the automated checks.
+
+The public experience, Studio shell, motor inspection and simulation session controls share a new visual system. Existing monitoring, maintenance, vision, datasets, models, reports and assistant pages remain accessible. Enhancements include paused chart brushing, analysis of streamed axes with selectable windows, image drop and zoom, template assignment, a cooling scenario and stricter session handling.
+
+The final automated run passed 19 backend and six frontend tests. The TypeScript and Vite build succeeded. Vite warned about the lazy 3D chunk. Vitest reported multiple Three.js instances in its test environment. Python reported dependency deprecations. See BROWSER_TEST_REPORT.md and PERFORMANCE_REPORT.md for observed browser results.
+
+Scope remains partial. Some established workspaces retain their original internal layouts. No cross-recording comparison editor, persistent server-side template assignment, calibrated spatial thermal map or supervised visual defect model was added. The full set of interactions, real hardware, local generative responses and prolonged GPU use have not all been validated.
+
+## Changed files
+
+- `CHANGELOG.md`
+- `README.md`
+- `backend/app/api/v1/monitoring.py`
+- `backend/app/schemas/telemetry.py`
+- `backend/app/simulation/engine.py`
+- `backend/app/workers/acquisition_manager.py`
+- `backend/tests/conftest.py`
+- `backend/tests/test_api_integration.py`
+- `backend/tests/test_cooling.py`
+- `docs/3D_ASSET_LICENSES.md`
+- `docs/3D_SIMULATION_ARCHITECTURE.md`
+- `docs/BACKEND_REPAIR_REPORT.md`
+- `docs/BROWSER_TEST_REPORT.md`
+- `docs/DESIGN_SYSTEM.md`
+- `docs/FINAL_IMPLEMENTATION_REPORT.md`
+- `docs/IMPLEMENTATION_PROGRESS.md`
+- `docs/PERFORMANCE_REPORT.md`
+- `docs/SIMULATION_LIMITATIONS.md`
+- `docs/WEBSITE_ARCHITECTURE.md`
+- `docs/screenshots/alerts.png`
+- `docs/screenshots/assistant.png`
+- `docs/screenshots/cutaway.png`
+- `docs/screenshots/exploded.png`
+- `docs/screenshots/fallback.png`
+- `docs/screenshots/homepage.png`
+- `docs/screenshots/inspection.png`
+- `docs/screenshots/mobile-lab.png`
+- `docs/screenshots/mobile.png`
+- `docs/screenshots/monitoring.png`
+- `docs/screenshots/signals.png`
+- `docs/screenshots/simulation.png`
+- `docs/screenshots/studio.png`
+- `docs/screenshots/technology.png`
+- `docs/screenshots/thermal.png`
+- `docs/screenshots/vision.png`
+- `frontend/browser.mjs`
+- `frontend/index.html`
+- `frontend/package-lock.json`
+- `frontend/package.json`
+- `frontend/public/vertex.svg`
+- `frontend/src/App.tsx`
+- `frontend/src/Motor.tsx`
+- `frontend/src/components/CommandPalette.tsx`
+- `frontend/src/components/DesignSystem.tsx`
+- `frontend/src/components/TopNav.tsx`
+- `frontend/src/components/VertexLogo.tsx`
+- `frontend/src/hooks/useAssetTelemetry.ts`
+- `frontend/src/layouts/AppLayout.tsx`
+- `frontend/src/layouts/WebsiteLayout.tsx`
+- `frontend/src/machine.ts`
+- `frontend/src/pages/AssetsPage.tsx`
+- `frontend/src/pages/AssistantPage.tsx`
+- `frontend/src/pages/HomePage.tsx`
+- `frontend/src/pages/LiveMonitoringPage.tsx`
+- `frontend/src/pages/SignalAnalyticsPage.tsx`
+- `frontend/src/pages/SimulationLabPage.tsx`
+- `frontend/src/pages/Twin.tsx`
+- `frontend/src/pages/VisionInspectionPage.tsx`
+- `frontend/src/vertex.css`
+- `frontend/tests/app.test.tsx`
+- `scripts/start.ps1`
+- `scripts/stop.ps1`
+
+---
+
+## Earlier release notes
+
 # VERTEX 2.0 — Final Implementation Report
 
 **Project:** VERTEX — Intelligent Industrial Condition Monitoring and Predictive Maintenance Platform  

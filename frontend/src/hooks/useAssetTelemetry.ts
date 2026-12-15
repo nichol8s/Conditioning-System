@@ -3,6 +3,7 @@ import { getWsUrl } from "../api/client";
 import type { TelemetrySnapshot } from "../types";
 
 export interface TelemetryStreamState {
+  sessionId: number | null;
   connected: boolean;
   pausedDisplay: boolean;
   setPausedDisplay: (v: boolean) => void;
@@ -11,7 +12,10 @@ export interface TelemetryStreamState {
   snapshot: TelemetrySnapshot | null;
 }
 
-export function useAssetTelemetry(assetId: number | null): TelemetryStreamState {
+export function useAssetTelemetry(
+  assetId: number | null,
+): TelemetryStreamState {
+  const [sessionId, setSessionId] = useState<number | null>(null);
   const [connected, setConnected] = useState(false);
   const [pausedDisplay, setPausedDisplay] = useState(false);
   const [lastEventAt, setLastEventAt] = useState<string | null>(null);
@@ -22,6 +26,11 @@ export function useAssetTelemetry(assetId: number | null): TelemetryStreamState 
   pausedRef.current = pausedDisplay;
 
   useEffect(() => {
+    setSessionId(null);
+    setSnapshot(null);
+    setLastEventAt(null);
+    setDataSource("none");
+    setConnected(false);
     if (!assetId) {
       setConnected(false);
       setSnapshot(null);
@@ -43,13 +52,24 @@ export function useAssetTelemetry(assetId: number | null): TelemetryStreamState 
         if (cancelled) return;
         try {
           const msg = JSON.parse(ev.data);
-          setLastEventAt(msg.timestamp || new Date().toISOString());
-          if (msg.data_source) setDataSource(msg.data_source);
           if (
-            (msg.event_type === "telemetry_frame" || msg.event_type === "initial_snapshot") &&
+            msg.event_type === "session_ended" ||
+            (msg.event_type === "heartbeat" && !msg.session_id)
+          ) {
+            setSnapshot(null);
+            setSessionId(null);
+            setLastEventAt(null);
+            setDataSource("none");
+          }
+          if (
+            (msg.event_type === "telemetry_frame" ||
+              msg.event_type === "initial_snapshot") &&
             msg.payload &&
             !pausedRef.current
           ) {
+            setDataSource(msg.data_source || "none");
+            setLastEventAt(msg.timestamp || null);
+            setSessionId(msg.session_id ?? null);
             setSnapshot(msg.payload as TelemetrySnapshot);
           }
         } catch {
@@ -59,6 +79,8 @@ export function useAssetTelemetry(assetId: number | null): TelemetryStreamState 
       ws.onclose = () => {
         if (!cancelled) {
           setConnected(false);
+          setSnapshot(null);
+          setSessionId(null);
           retryTimer = window.setTimeout(connect, 2500);
         }
       };
@@ -75,5 +97,13 @@ export function useAssetTelemetry(assetId: number | null): TelemetryStreamState 
     };
   }, [assetId]);
 
-  return { connected, pausedDisplay, setPausedDisplay, lastEventAt, dataSource, snapshot };
+  return {
+    sessionId,
+    connected,
+    pausedDisplay,
+    setPausedDisplay,
+    lastEventAt,
+    dataSource,
+    snapshot,
+  };
 }

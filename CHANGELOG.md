@@ -1,3 +1,11 @@
+## VERTEX Studio release
+
+Added the product website and Studio routes, shared interactive motor, simulation session recovery, cooling failure and browser coverage. Protected existing model artifacts during tests. See docs/FINAL_IMPLEMENTATION_REPORT.md.
+
+---
+
+## Earlier release notes
+
 # Changelog
 
 All notable changes to **VERTEX 2.0** are documented in this file.

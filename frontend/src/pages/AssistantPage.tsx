@@ -39,6 +39,10 @@ export function AssistantPage() {
     provider: "system",
   };
   const [messages, setMessages] = useState<ChatMessage[]>([initialMsg]);
+  React.useEffect(()=>{
+    setMessages([initialMsg]); setErrMsg(null)
+    return ()=>abortRef.current?.abort()
+  },[selectedAssetId,operatingMode])
 
   const { data: assets = [] } = useQuery({
     queryKey: ["assets"],
@@ -67,6 +71,7 @@ export function AssistantPage() {
           use_llm: useLlm,
         }),
       });
+      if(controller.signal.aborted)return
       setMessages((prev) => [
         ...prev,
         { role: "assistant", text: res.answer, provider: res.provider, model: res.model, refs: res.doc_references },
@@ -122,7 +127,7 @@ export function AssistantPage() {
 
       {/* Context Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-[#111111] border border-[#242424] rounded-xl px-4 py-3 text-xs">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap min-w-0 items-center gap-2">
           <span className="text-[#888888]">Asset Context:</span>
           <select
             aria-label="Assistant Asset Context"
@@ -155,18 +160,18 @@ export function AssistantPage() {
       </div>
 
       {/* Conversation Thread */}
-      <div className="bg-[#080808] border border-[#242424] rounded-2xl p-5 space-y-4 min-h-[360px] max-h-[540px] overflow-y-auto">
+      <div className="break-words space-y-4 min-h-[240px]" aria-live="polite">
         {messages.map((m, idx) => (
           <div
             key={idx}
-            className={`p-4 rounded-xl text-xs whitespace-pre-wrap leading-relaxed ${
+            className={`p-5 rounded-2xl text-sm whitespace-pre-wrap leading-relaxed ${
               m.role === "user"
                 ? "bg-[#00E5B0]/10 border border-[#00E5B0]/30 ml-10 text-[#F5F5F5]"
                 : "bg-[#111111] border border-[#242424] mr-6 text-[#E5E5E5]"
             }`}
           >
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between mb-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {m.role === "assistant" && <Bot className="w-3.5 h-3.5 text-[#00E5B0]" />}
                 <span className="font-mono text-[11px] uppercase tracking-wider text-[#888888]">
                   {m.role === "user" ? "Operator" : "VERTEX Intelligence"}
@@ -217,13 +222,13 @@ export function AssistantPage() {
           e.preventDefault();
           ask();
         }}
-        className="flex gap-2.5"
+        className="glass sticky bottom-4 flex gap-2.5 p-3"
       >
         <input
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Ask about machine vibration, FFT peaks, alerts, or maintenance history..."
-          className="flex-1 bg-[#111111] border border-[#242424] rounded-xl px-4 py-3 text-sm text-[#F5F5F5] placeholder-[#666666] focus:outline-none focus:border-[#00E5B0]"
+          className="min-w-0 flex-1 bg-[#111111] border border-[#242424] rounded-xl px-4 py-3 text-sm text-[#F5F5F5] placeholder-[#666666] focus:outline-none focus:border-[#00E5B0]"
         />
         <button
           type="submit"

@@ -59,7 +59,7 @@ interface DashboardSummary {
 
 const CAPABILITIES = [
   {
-    to: "/monitoring",
+    to: "/studio/monitoring",
     tag: "TELEMETRY",
     title: "Live Monitoring",
     desc: "High-precision triaxial acceleration waveforms, vector magnitude, and thermal tracking with strict hardware state honesty.",
@@ -71,7 +71,7 @@ const CAPABILITIES = [
     ),
   },
   {
-    to: "/analytics",
+    to: "/studio/analytics",
     tag: "DSP ENGINE",
     title: "Signal Intelligence",
     desc: "Coherent-gain-normalized FFT, Welch PSD, 13 time-domain metrics, velocity RMS integration, and Nyquist-bounded harmonics.",
@@ -84,7 +84,7 @@ const CAPABILITIES = [
     ),
   },
   {
-    to: "/vision",
+    to: "/studio/vision",
     tag: "SURFACE QC",
     title: "Vision Inspection",
     desc: "Laplacian sharpness, exposure & glare validation with experimental HSV/texture corrosion screening and honest model status.",
@@ -97,7 +97,7 @@ const CAPABILITIES = [
     ),
   },
   {
-    to: "/maintenance",
+    to: "/studio/maintenance",
     tag: "RELIABILITY",
     title: "Predictive Maintenance",
     desc: "Multimodal health fusion, critical safety overrides, maintenance work-order scheduling, and conservative RUL trend estimation.",
@@ -109,7 +109,7 @@ const CAPABILITIES = [
     ),
   },
   {
-    to: "/simulation",
+    to: "/studio/simulation",
     tag: "SYNTHESIS",
     title: "Simulation Lab",
     desc: "Deterministic 14-scenario physical waveform generator to test tool wear, imbalance, bearing impacts, and sensor faults.",
@@ -122,7 +122,7 @@ const CAPABILITIES = [
     ),
   },
   {
-    to: "/assistant",
+    to: "/studio/assistant",
     tag: "ASSISTANT",
     title: "VERTEX Intelligence",
     desc: "Read-only maintenance reasoning grounded in database telemetry with local Ollama (qwen3:4b) and deterministic fallback.",
@@ -171,57 +171,13 @@ export function HomePage() {
   const readiness = backend.readiness;
 
   return (
-    <div className="space-y-14">
-      {/* Section B: Hero */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center pt-2">
-        <div className="lg:col-span-6 space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#111111] border border-[#242424] font-mono text-[11px] uppercase tracking-[0.14em] text-[#00E5B0]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#00E5B0]" />
-            Industrial Intelligence Platform
-          </div>
-
-          <div className="space-y-3">
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#F5F5F5] leading-[1.06]">
-              See beyond the surface.
-            </h1>
-            <p className="font-display text-xl sm:text-2xl text-[#A3A3A3] font-medium">
-              Understand your machines before they fail.
-            </p>
-          </div>
-
-          <p className="text-sm sm:text-base text-[#888888] max-w-xl leading-relaxed">
-            Real-time condition monitoring, intelligent diagnostics and predictive maintenance in one unified platform.
-            Strict telemetry provenance separates live hardware, deterministic simulation, and dataset replay.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <Link
-              to="/monitoring"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00E5B0] hover:bg-[#00cca0] text-black text-sm font-semibold transition-colors"
-            >
-              <span>Start Monitoring</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-            <button
-              type="button"
-              onClick={() => {
-                setOperatingMode("simulation");
-                navigate("/simulation");
-              }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#111111] hover:bg-[#161616] border border-[#242424] hover:border-[#363636] text-[#F5F5F5] text-sm font-medium transition-colors"
-            >
-              <Play className="w-4 h-4 text-[#00E5B0]" />
-              <span>Explore Simulation</span>
-            </button>
-          </div>
-        </div>
-
-        <div className="lg:col-span-6">
-          <HeroSignalField />
-        </div>
-      </section>
-
-      {/* Section C: System Status Strip */}
+    <div className="space-y-6">
+<section className="intro glass">
+ <div><small>VERTEX / STUDIO</small><h1>Machine overview</h1>
+ <p>{assets.length ? "Inspect your fleet, review alerts or run a controlled experiment." : "Register your first machine or explore with simulated data."}</p>
+ <div className="actions"><Link className="cta" to="/studio/monitoring">Start Monitoring <ArrowRight size={16}/></Link>
+ <Link className="cta alt" to="/studio/simulation">Explore Simulation</Link></div></div>
+ <HeroSignalField/></section>      {/* Section C: System Status Strip */}
       <section aria-label="System Status" className="bg-[#080808] border border-[#242424] rounded-2xl p-4">
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-xs">
           <div className="space-y-1">
@@ -241,7 +197,7 @@ export function HomePage() {
           <div className="space-y-1">
             <div className="font-mono text-[10px] uppercase tracking-wider text-[#666666]">Active ML Models</div>
             <div className="font-mono text-sm font-semibold text-[#F5F5F5] tabular-nums">
-              {readiness ? `${readiness.models_loaded} verified` : "Unavailable"}
+              {readiness ? `${readiness.models_loaded} registered` : "Unavailable"}
             </div>
           </div>
           <div className="space-y-1">
@@ -252,35 +208,7 @@ export function HomePage() {
       </section>
 
       {/* Section D: Explore Capabilities Bento */}
-      <section className="space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#00E5B0]">Capabilities</div>
-            <h2 className="font-display text-2xl font-bold text-[#F5F5F5] mt-1">Engineered for diagnostic clarity</h2>
-          </div>
-          <span className="text-xs text-[#737373]">Press Ctrl+K anywhere to jump across workspaces</span>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {CAPABILITIES.map((cap) => (
-            <Link
-              key={cap.to}
-              to={cap.to}
-              className="group bg-[#111111] border border-[#242424] hover:border-[#00E5B0]/50 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">{cap.tag}</span>
-                  <ArrowRight className="w-4 h-4 text-[#666666] group-hover:text-[#00E5B0] group-hover:translate-x-0.5 transition-all" />
-                </div>
-                <div className="bg-[#080808] border border-[#242424] rounded-xl p-2">{cap.visual}</div>
-                <h3 className="font-display text-base font-semibold text-[#F5F5F5]">{cap.title}</h3>
-                <p className="text-xs text-[#888888] leading-relaxed">{cap.desc}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
 
       {/* Section E: Machine Intelligence OR Clean Onboarding */}
       <section className="space-y-4">
@@ -292,7 +220,7 @@ export function HomePage() {
             </h2>
           </div>
           {assets.length > 0 && (
-            <Link to="/assets" className="text-xs text-[#00E5B0] hover:underline inline-flex items-center gap-1">
+            <Link to="/studio/assets" className="text-xs text-[#00E5B0] hover:underline inline-flex items-center gap-1">
               Manage fleet <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           )}
@@ -321,22 +249,22 @@ export function HomePage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-              <Link to="/assets?new=1" className="p-4 rounded-xl bg-[#080808] border border-[#242424] hover:border-[#363636] space-y-1.5">
+              <Link to="/studio/assets?new=1" className="p-4 rounded-xl bg-[#080808] border border-[#242424] hover:border-[#363636] space-y-1.5">
                 <Boxes className="w-4 h-4 text-[#00E5B0]" />
                 <div className="font-semibold text-[#F5F5F5]">Register your first machine</div>
                 <div className="text-[#737373]">Define nominal RPM, thermal limits, and vibration thresholds.</div>
               </Link>
-              <Link to="/simulation" className="p-4 rounded-xl bg-[#080808] border border-[#242424] hover:border-[#363636] space-y-1.5">
+              <Link to="/studio/simulation" className="p-4 rounded-xl bg-[#080808] border border-[#242424] hover:border-[#363636] space-y-1.5">
                 <FlaskConical className="w-4 h-4 text-[#00E5B0]" />
                 <div className="font-semibold text-[#F5F5F5]">Explore simulation</div>
                 <div className="text-[#737373]">Synthesize bearing faults, imbalance, or tool wear safely offline.</div>
               </Link>
-              <Link to="/replay" className="p-4 rounded-xl bg-[#080808] border border-[#242424] hover:border-[#363636] space-y-1.5">
+              <Link to="/studio/replay" className="p-4 rounded-xl bg-[#080808] border border-[#242424] hover:border-[#363636] space-y-1.5">
                 <Database className="w-4 h-4 text-[#00E5B0]" />
                 <div className="font-semibold text-[#F5F5F5]">Import a dataset</div>
                 <div className="text-[#737373]">Upload CSV recordings, map axes, and replay historical runs.</div>
               </Link>
-              <Link to="/assets" className="p-4 rounded-xl bg-[#080808] border border-[#242424] hover:border-[#363636] space-y-1.5">
+              <Link to="/studio/assets" className="p-4 rounded-xl bg-[#080808] border border-[#242424] hover:border-[#363636] space-y-1.5">
                 <Radio className="w-4 h-4 text-[#00E5B0]" />
                 <div className="font-semibold text-[#F5F5F5]">Connect hardware</div>
                 <div className="text-[#737373]">Configure Serial (ADXL345/ESP32) or MQTT gateways.</div>
@@ -350,7 +278,7 @@ export function HomePage() {
               return (
                 <Link
                   key={a.id}
-                  to={`/assets/${a.id}`}
+                  to={`/studio/assets/${a.id}`}
                   onClick={() => setSelectedAssetId(a.id)}
                   className="bg-[#111111] border border-[#242424] hover:border-[#363636] rounded-2xl p-5 space-y-3 transition-colors"
                 >
@@ -385,7 +313,7 @@ export function HomePage() {
         <SectionCard
           title="Recent Alerts &amp; Incidents"
           subtitle={`Filtered by source: ${operatingMode}`}
-          right={<Link to="/alerts" className="text-xs text-[#00E5B0] hover:underline">Open Queue</Link>}
+          right={<Link to="/studio/alerts" className="text-xs text-[#00E5B0] hover:underline">Open Queue</Link>}
         >
           {!summary || summary.critical_alert_items.length === 0 ? (
             <div className="text-xs text-[#737373] py-4">No active critical alerts recorded for '{operatingMode}'.</div>
@@ -407,7 +335,7 @@ export function HomePage() {
         <SectionCard
           title="Recent Inspections &amp; Active Sessions"
           subtitle="Persisted vision inspections and live/simulated streams"
-          right={<Link to="/vision" className="text-xs text-[#00E5B0] hover:underline">Inspect</Link>}
+          right={<Link to="/studio/vision" className="text-xs text-[#00E5B0] hover:underline">Inspect</Link>}
         >
           {!summary || (summary.recent_inspections.length === 0 && summary.active_sessions.length === 0) ? (
             <div className="text-xs text-[#737373] py-4">No recent vision inspections or running acquisition sessions.</div>
@@ -429,6 +357,34 @@ export function HomePage() {
           )}
         </SectionCard>
       </section>
-    </div>
+    <section className="space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#00E5B0]">Capabilities</div>
+            <h2 className="font-display text-2xl font-bold text-[#F5F5F5] mt-1">Engineered for diagnostic clarity</h2>
+          </div>
+          <span className="text-xs text-[#737373]">Press Ctrl+K anywhere to jump across workspaces</span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {CAPABILITIES.map((cap) => (
+            <Link
+              key={cap.to}
+              to={cap.to}
+              className="group bg-[#111111] border border-[#242424] hover:border-[#00E5B0]/50 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors"
+            >
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">{cap.tag}</span>
+                  <ArrowRight className="w-4 h-4 text-[#666666] group-hover:text-[#00E5B0] group-hover:translate-x-0.5 transition-all" />
+                </div>
+                <div className="bg-[#080808] border border-[#242424] rounded-xl p-2">{cap.visual}</div>
+                <h3 className="font-display text-base font-semibold text-[#F5F5F5]">{cap.title}</h3>
+                <p className="text-xs text-[#888888] leading-relaxed">{cap.desc}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section></div>
   );
 }

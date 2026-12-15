@@ -131,16 +131,23 @@ describe("VERTEX 2.0 Redesigned Website Tests", () => {
   });
 
   it("renders redesigned pure-black Homepage with hero, capabilities, and API Online status", async () => {
-    renderAt("/");
-    await waitFor(() => expect(screen.getByText("See beyond the surface.")).toBeInTheDocument());
+    renderAt("/studio");
+    await waitFor(() => expect(screen.getByText("Machine overview")).toBeInTheDocument());
     expect(screen.getByText("Start Monitoring")).toBeInTheDocument();
     expect(screen.getByText("Explore Simulation")).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText("API Online")).toBeInTheDocument());
   });
 
+  it("opens the public site without mounting Studio",async()=>{
+    renderAt("/")
+    expect(screen.getByRole("link",{name:"Launch Studio"})).toHaveAttribute("href","/studio")
+    expect(screen.queryByText("API Online")).toBeNull()
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
   it("opens Ctrl+K Command Palette and supports keyboard Escape", async () => {
-    renderAt("/");
-    await waitFor(() => expect(screen.getByText("See beyond the surface.")).toBeInTheDocument());
+    renderAt("/studio");
+    await waitFor(() => expect(screen.getByText("Machine overview")).toBeInTheDocument());
     fireEvent.click(screen.getByLabelText("Open Command Palette"));
     expect(screen.getByRole("dialog", { name: "Command Palette" })).toBeInTheDocument();
     fireEvent.keyDown(window, { key: "Escape" });
@@ -161,14 +168,14 @@ describe("VERTEX 2.0 Redesigned Website Tests", () => {
         return Promise.resolve(new Response(JSON.stringify([]), { status: 200 }));
       })
     );
-    renderAt("/");
+    renderAt("/studio");
     await waitFor(() => expect(screen.getByText("No machines registered yet")).toBeInTheDocument());
     expect(screen.getByRole("button", { name: /Create Simulated Demo Asset/i })).toBeInTheDocument();
   });
 
   it("renders graceful Offline Recovery Panel when backend is unreachable", async () => {
     vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new TypeError("Failed to fetch"))));
-    renderAt("/");
+    renderAt("/studio");
     await waitFor(() => expect(screen.getByText("Unable to reach the VERTEX 2.0 API server")).toBeInTheDocument(), { timeout: 4000 });
     expect(screen.getByRole("button", { name: /Retry Connection/i })).toBeInTheDocument();
   });
@@ -176,7 +183,7 @@ describe("VERTEX 2.0 Redesigned Website Tests", () => {
   it("displays explicit disconnected state on Live Monitoring and RUL unavailable state", async () => {
     useAppStore.setState({ operatingMode: "live" });
     renderAt("/monitoring");
-    await waitFor(() => expect(screen.getByText("Sensor Disconnected / No Telemetry Stream")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("Sensor Disconnected / No Telemetry Stream")).toBeInTheDocument(), {timeout:5000});
 
     renderAt("/maintenance");
     await waitFor(() => expect(screen.getByText("Remaining useful life estimation is unavailable for this asset.")).toBeInTheDocument());

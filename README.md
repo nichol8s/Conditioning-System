@@ -1,18 +1,20 @@
-# VERTEX 2.0 — Intelligent Industrial Condition Monitoring and Predictive Maintenance Platform
+# VERTEX and VERTEX Studio
 
-**VERTEX 2.0** (*See beyond the surface. Understand your machines before they fail.*) is a modular, scientifically defensible industrial intelligence website and predictive maintenance platform built with **FastAPI + Python 3.12** and **React + TypeScript + Vite + Tailwind CSS**.
+Run `.\START_VERTEX.bat` from the project root on Windows. Open [VERTEX](http://127.0.0.1:5173/) and choose **Launch Studio**. Direct links to [Studio](http://127.0.0.1:5173/studio) and the [Simulation Lab](http://127.0.0.1:5173/studio/simulation) also work. Use `.\scripts\stop.ps1` to shut down managed services.
 
-![VERTEX 2.0 Homepage](docs/screenshots/01_homepage.png)
+For a simulation, select a machine or create the simulated demo asset from the empty overview. Choose **Explore Simulation**, start a healthy run and switch to **Bearing Fault**. Drag to orbit, right-drag to pan and scroll to zoom. Press **Stop** when finished. Navigating away leaves the server session running until it stops or reaches its duration.
 
----
+See the [implementation report](docs/FINAL_IMPLEMENTATION_REPORT.md), [validation notes](docs/BROWSER_TEST_REPORT.md) and [simulation limits](docs/SIMULATION_LIMITATIONS.md).
+
+![Public product website](docs/screenshots/homepage.png)
 
 ## Key Capabilities
 
-- **Modern Pure-Black Interface & Discovery:** Pure-black `#000000` industrial product website with horizontal grouped navigation (**Monitor**, **Inspect**, **Intelligence**, **Resources**), `Ctrl+K` Command Palette, offline-bundled `Space Grotesk` / `Inter` / `JetBrains Mono` typography, and resilient offline recovery UI.
+- **Modern Pure-Black Interface & Discovery:** Pure-black `#000000` industrial product website with horizontal grouped navigation (**Monitor**, **Inspect**, **Intelligence**, **Simulate**), `Ctrl+K` Command Palette, offline-bundled `Space Grotesk` / `Inter` / `JetBrains Mono` typography, and resilient offline recovery UI.
 - **Explicit Mode & Provenance Separation:** Cleanly isolates `live` hardware, `simulation`, and CSV `replay` sessions across both backend persistence (`data_source`) and frontend WebSocket UI rendering.
 - **Hardware & Protocol Adapters:** Standardized `SensorAdapter` interface supporting `Serial` (ESP32/Arduino/Raspberry Pi/ADXL345), `MQTT`, `USB Camera`, `CSV Replay`, and `Simulation`. Disconnected sensors explicitly display `disconnected` / `unavailable` and never fabricate readings.
 - **Vibration Signal Processing (NumPy + SciPy):** DC removal, linear detrending, optional Butterworth filtering, Hann/Hamming/Rect windowing, coherent-gain-normalized FFT, Welch PSD, 13 time-domain features, Nyquist-bounded harmonics, and high-pass filtered velocity RMS integration ($\text{mm/s}$).
-- **Deterministic Physical Simulation Lab:** Seed-reproducible triaxial vibration and thermal simulation across 14 operating/fault scenarios with live FFT/waveform streaming and isolated ML inference without scenario-label leakage.
+- **Deterministic Physical Simulation Lab:** Seed-reproducible triaxial vibration and thermal simulation across 15 operating/fault scenarios with live FFT/waveform streaming and isolated ML inference without scenario-label leakage.
 - **Audited ML & Modality Engines:**
   - **Vibration Classifier** (`RandomForestClassifier` selected on group-split validation; OOD & low-confidence abstention).
   - **Operating-Context Anomaly Detector** (`IsolationForest` fit strictly on normal operating regimes).

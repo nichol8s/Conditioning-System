@@ -124,6 +124,9 @@ def generate_signal_chunk(
     if scenario in ("overheating", "combined_faults"):
         temp_curve += 38.0 * eff_sev + 6.0 * (1.0 - np.exp(-t / 20.0))
 
+    if scenario == "cooling_failure":
+        temp_curve += 55 * eff_sev * (1 - np.exp(-t / 30))
+
     if scenario == "corrosion":
         # Mild surface friction / broadband roughness increase
         x += (0.35 * eff_sev) * np.sin(2 * np.pi * 3.1 * f0 * t)

@@ -137,6 +137,8 @@ class AcquisitionManager:
                 "session_uid": rt.session_uid,
                 "data_source": rt.data_source,
                 "paused": rt.paused,
+                "config": {**vars(rt.adapter.sim_cfg), "speed_multiplier": rt.speed_multiplier}
+                if isinstance(rt.adapter, SimulationSensorAdapter) else None,
                 "elapsed_s": round(rt.elapsed_s, 2),
                 "status": rt.adapter.get_status().connection_status,
             }
@@ -443,6 +445,12 @@ class AcquisitionManager:
                     break
 
                 batch_size = 250 if rt.data_source == "simulation" else 64
+                if rt.data_source == "simulation":
+                    remaining = (duration_s - rt.elapsed_s) * rt.adapter.sampling_rate_hz
+                    if remaining < 0.5:
+                        break
+                    batch_size = min(batch_size, round(remaining))
+                    tick_interval = batch_size / rt.adapter.sampling_rate_hz
                 measurements = rt.adapter.read(max_samples=batch_size)
                 if not measurements:
                     if isinstance(rt.adapter, CsvReplayAdapter):
@@ -465,8 +473,8 @@ class AcquisitionManager:
                     },
                 )
                 rt.seq_counter += 1
-                rt.elapsed_s += batch_size / max(rt.adapter.sampling_rate_hz, 1.0)
-                await asyncio.sleep(max(0.08, tick_interval / max(rt.speed_multiplier, 0.25)))
+                rt.elapsed_s += len(measurements) / max(rt.adapter.sampling_rate_hz, 1.0)
+                await asyncio.sleep(max(0.005, tick_interval / max(rt.speed_multiplier, 0.25)))
         except asyncio.CancelledError:
             raise
         except Exception as exc:
@@ -478,6 +486,11 @@ class AcquisitionManager:
                     sess.ended_at = datetime.now(timezone.utc)
                     db.commit()
         finally:
+            await ws_hub.broadcast(rt.asset_id, {
+                "event_type": "session_ended", "session_id": rt.session_db_id,
+                "asset_id": rt.asset_id, "data_source": rt.data_source,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            })
             if not rt.stop_requested:
                 # Natural completion (e.g. simulation duration reached or CSV replay finished)
                 rt.adapter.release()
@@ -502,6 +515,13 @@ class AcquisitionManager:
         valid_vib = [m for m in batch if m.x is not None and math.isfinite(m.x) and m.quality_flag not in ("disconnected", "missing")]
         valid_temps = [m.temperature_c for m in batch if m.temperature_c is not None and math.isfinite(m.temperature_c)]
 
+        if disconnected:
+            # A new FFT window must never bridge a disconnected interval.
+            rt.window_x.clear()
+            rt.window_y.clear()
+            rt.window_z.clear()
+            rt.temp_history.clear()
+            rt.temp_ts_s.clear()
         for m in valid_vib:
             rt.window_x.append(float(m.x))
             rt.window_y.append(float(m.y if m.y is not None else 0.0))

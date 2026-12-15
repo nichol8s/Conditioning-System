@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Download, Maximize2, Minimize2, Pause, Play, Radio, Square } from "lucide-react";
-import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Brush, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { apiFetch } from "../api/client";
 import { useAssetTelemetry } from "../hooks/useAssetTelemetry";
 import { useAppStore } from "../stores/useAppStore";
@@ -214,6 +214,7 @@ export function LiveMonitoringPage() {
             <div className={fullscreenChart ? "h-[340px]" : "h-80"}>
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={waveform}>
+                  {telemetry.pausedDisplay&&<Brush dataKey="seq" height={24} fill="#111" stroke="#00e5b0"/>}
                   <CartesianGrid stroke="#1c1c1c" strokeDasharray="3 3" />
                   <XAxis dataKey="seq" stroke="#666666" tick={{ fontSize: 11 }} />
                   <YAxis stroke="#666666" tick={{ fontSize: 11 }} />
@@ -231,6 +232,7 @@ export function LiveMonitoringPage() {
             <div className={fullscreenChart ? "h-[340px]" : "h-80"}>
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={waveform}>
+                  {telemetry.pausedDisplay&&<Brush dataKey="seq" height={24} fill="#111" stroke="#00e5b0"/>}
                   <CartesianGrid stroke="#1c1c1c" strokeDasharray="3 3" />
                   <XAxis dataKey="seq" stroke="#666666" tick={{ fontSize: 11 }} />
                   <YAxis yAxisId="left" stroke="#666666" tick={{ fontSize: 11 }} />

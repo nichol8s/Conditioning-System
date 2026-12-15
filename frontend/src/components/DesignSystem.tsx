@@ -89,11 +89,11 @@ export function SectionCard({
   className?: string;
 }) {
   return (
-    <section className={`bg-[#111111] border border-[#242424] rounded-xl p-5 ${className}`}>
+    <section className={`surface rounded-2xl p-5 ${className}`}>
       {(title || right) && (
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
-            {title && <h2 className="font-display text-sm font-semibold text-[#F5F5F5]">{title}</h2>}
+            {title && <h2 className="font-display text-lg font-semibold text-[#F5F5F5]">{title}</h2>}
             {subtitle && <p className="text-xs text-[#888888] mt-0.5">{subtitle}</p>}
           </div>
           {right}
@@ -149,7 +149,7 @@ export function EmptyState({
 }) {
   return (
     <div className="border border-dashed border-[#242424] rounded-xl p-8 text-center bg-[#080808]">
-      <h3 className="font-display text-sm font-semibold text-[#F5F5F5]">{title}</h3>
+      <h3 className="font-display text-lg font-semibold text-[#F5F5F5]">{title}</h3>
       <p className="text-xs text-[#888888] mt-1.5 max-w-md mx-auto leading-relaxed">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>

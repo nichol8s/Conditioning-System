@@ -1,25 +1,80 @@
 import React, { Suspense, lazy } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import {
+  BrowserRouter,
+  useLocation,
+  Navigate,
+  Route,
+  Routes,
+} from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { AppLayout } from "./layouts/AppLayout";
+import { WebsiteLayout } from "./layouts/WebsiteLayout";
+import { StudioLayout } from "./layouts/AppLayout";
 import { LoadingState } from "./components/DesignSystem";
 
 // Route-level code splitting for optimal laptop performance
-const HomePage = lazy(() => import("./pages/HomePage").then((m) => ({ default: m.HomePage })));
-const AssetsPage = lazy(() => import("./pages/AssetsPage").then((m) => ({ default: m.AssetsPage })));
-const LiveMonitoringPage = lazy(() => import("./pages/LiveMonitoringPage").then((m) => ({ default: m.LiveMonitoringPage })));
-const SignalAnalyticsPage = lazy(() => import("./pages/SignalAnalyticsPage").then((m) => ({ default: m.SignalAnalyticsPage })));
-const VisionInspectionPage = lazy(() => import("./pages/VisionInspectionPage").then((m) => ({ default: m.VisionInspectionPage })));
-const ThermalAnalysisPage = lazy(() => import("./pages/ThermalAnalysisPage").then((m) => ({ default: m.ThermalAnalysisPage })));
-const PredictiveMaintenancePage = lazy(() => import("./pages/PredictiveMaintenancePage").then((m) => ({ default: m.PredictiveMaintenancePage })));
-const SimulationLabPage = lazy(() => import("./pages/SimulationLabPage").then((m) => ({ default: m.SimulationLabPage })));
-const DatasetReplayPage = lazy(() => import("./pages/DatasetReplayPage").then((m) => ({ default: m.DatasetReplayPage })));
-const ModelManagementPage = lazy(() => import("./pages/ModelManagementPage").then((m) => ({ default: m.ModelManagementPage })));
-const AlertsPage = lazy(() => import("./pages/AlertsPage").then((m) => ({ default: m.AlertsPage })));
-const ReportsPage = lazy(() => import("./pages/ReportsPage").then((m) => ({ default: m.ReportsPage })));
-const AssistantPage = lazy(() => import("./pages/AssistantPage").then((m) => ({ default: m.AssistantPage })));
-const SettingsPage = lazy(() => import("./pages/SettingsPage").then((m) => ({ default: m.SettingsPage })));
-const DocumentationPage = lazy(() => import("./pages/DocumentationPage").then((m) => ({ default: m.DocumentationPage })));
+const HomePage = lazy(() =>
+  import("./pages/HomePage").then((m) => ({ default: m.HomePage })),
+);
+const AssetsPage = lazy(() =>
+  import("./pages/AssetsPage").then((m) => ({ default: m.AssetsPage })),
+);
+const LiveMonitoringPage = lazy(() =>
+  import("./pages/LiveMonitoringPage").then((m) => ({
+    default: m.LiveMonitoringPage,
+  })),
+);
+const SignalAnalyticsPage = lazy(() =>
+  import("./pages/SignalAnalyticsPage").then((m) => ({
+    default: m.SignalAnalyticsPage,
+  })),
+);
+const VisionInspectionPage = lazy(() =>
+  import("./pages/VisionInspectionPage").then((m) => ({
+    default: m.VisionInspectionPage,
+  })),
+);
+const ThermalAnalysisPage = lazy(() =>
+  import("./pages/ThermalAnalysisPage").then((m) => ({
+    default: m.ThermalAnalysisPage,
+  })),
+);
+const PredictiveMaintenancePage = lazy(() =>
+  import("./pages/PredictiveMaintenancePage").then((m) => ({
+    default: m.PredictiveMaintenancePage,
+  })),
+);
+const SimulationLabPage = lazy(() =>
+  import("./pages/SimulationLabPage").then((m) => ({
+    default: m.SimulationLabPage,
+  })),
+);
+const DatasetReplayPage = lazy(() =>
+  import("./pages/DatasetReplayPage").then((m) => ({
+    default: m.DatasetReplayPage,
+  })),
+);
+const ModelManagementPage = lazy(() =>
+  import("./pages/ModelManagementPage").then((m) => ({
+    default: m.ModelManagementPage,
+  })),
+);
+const AlertsPage = lazy(() =>
+  import("./pages/AlertsPage").then((m) => ({ default: m.AlertsPage })),
+);
+const ReportsPage = lazy(() =>
+  import("./pages/ReportsPage").then((m) => ({ default: m.ReportsPage })),
+);
+const AssistantPage = lazy(() =>
+  import("./pages/AssistantPage").then((m) => ({ default: m.AssistantPage })),
+);
+const SettingsPage = lazy(() =>
+  import("./pages/SettingsPage").then((m) => ({ default: m.SettingsPage })),
+);
+const DocumentationPage = lazy(() =>
+  import("./pages/DocumentationPage").then((m) => ({
+    default: m.DocumentationPage,
+  })),
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -30,11 +85,48 @@ const queryClient = new QueryClient({
   },
 });
 
+const Twin = lazy(() => import("./pages/Twin"));
+function Legacy() {
+  const l = useLocation();
+  return <Navigate replace to={"/studio" + l.pathname + l.search + l.hash} />;
+}
 export function AppRoutes() {
   return (
     <Suspense fallback={<LoadingState label="Loading workspace..." />}>
       <Routes>
-        <Route path="/" element={<AppLayout />}>
+        {[
+          "/",
+          "/platform",
+          "/technology",
+          "/solutions",
+          "/about",
+          "/simulation",
+          "/docs",
+        ].map((path) => (
+          <Route key={path} path={path} element={<WebsiteLayout />} />
+        ))}
+        {[
+          "monitoring",
+          "analytics",
+          "vision",
+          "thermal",
+          "maintenance",
+          "assets/*",
+          "replay",
+          "models",
+          "alerts",
+          "reports",
+          "assistant",
+          "settings",
+        ].map((path) => (
+          <Route key={path} path={path} element={<Legacy />} />
+        ))}
+        <Route path="/studio" element={<StudioLayout />}>
+          <Route path="monitor" element={<LiveMonitoringPage />} />
+          <Route path="signals" element={<SignalAnalyticsPage />} />
+          <Route path="intelligence" element={<AssistantPage />} />
+          <Route path="datasets" element={<DatasetReplayPage />} />
+          <Route path="digital-twin" element={<Twin />} />
           <Route index element={<HomePage />} />
           <Route path="assets" element={<AssetsPage />} />
           <Route path="assets/:assetId" element={<AssetsPage />} />

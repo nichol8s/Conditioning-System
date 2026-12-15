@@ -455,7 +455,7 @@ export function AssetsPage() {
                   <div className="space-y-3 text-xs">
                     <div className="flex justify-between items-center">
                       <span className="text-[#888888]">Recent health assessments ({operatingMode})</span>
-                      <Link to="/monitoring" className="text-[#00E5B0] hover:underline">Open Full Workspace</Link>
+                      <Link to="/studio/monitoring" className="text-[#00E5B0] hover:underline">Open Full Workspace</Link>
                     </div>
                     {healthHist.length === 0 ? (
                       <div className="text-[#737373]">No monitoring assessments recorded for '{operatingMode}'.</div>

@@ -38,10 +38,18 @@ async def stop_live_acquisition(asset_id: int) -> dict[str, Any]:
     return {"asset_id": asset_id, "stopped": stopped}
 
 
+def require_simulation(asset_id: int, session_id: int | None) -> None:
+    rt = acquisition_manager.get_runtime(asset_id)
+    if not rt or rt.data_source != "simulation" or (session_id is not None and rt.session_db_id != session_id):
+        raise HTTPException(status_code=409, detail="Simulation session changed. Refresh session status.")
+
+
 @router.post("/simulation/start")
 async def start_simulation(payload: SimulationStartRequest, db: Session = Depends(get_db)) -> dict[str, Any]:
     if not db.query(Asset).filter(Asset.id == payload.asset_id, Asset.is_archived.is_(False)).first():
         raise HTTPException(status_code=404, detail="Asset not found or archived")
+    if acquisition_manager.get_runtime(payload.asset_id):
+        raise HTTPException(status_code=409, detail="Stop the active session first")
     try:
         return await acquisition_manager.start_simulation(payload.asset_id, payload.sensor_id, payload.model_dump())
     except ValueError as exc:
@@ -49,27 +57,31 @@ async def start_simulation(payload: SimulationStartRequest, db: Session = Depend
 
 
 @router.post("/simulation/{asset_id}/pause")
-def pause_simulation(asset_id: int) -> dict[str, Any]:
+def pause_simulation(asset_id: int, session_id: int | None = None) -> dict[str, Any]:
+    require_simulation(asset_id, session_id)
     if not acquisition_manager.pause(asset_id):
         raise HTTPException(status_code=404, detail="No active session for asset")
     return {"asset_id": asset_id, "status": "paused"}
 
 
 @router.post("/simulation/{asset_id}/resume")
-def resume_simulation(asset_id: int) -> dict[str, Any]:
+def resume_simulation(asset_id: int, session_id: int | None = None) -> dict[str, Any]:
+    require_simulation(asset_id, session_id)
     if not acquisition_manager.resume(asset_id):
         raise HTTPException(status_code=404, detail="No active session for asset")
     return {"asset_id": asset_id, "status": "running"}
 
 
 @router.post("/simulation/{asset_id}/stop")
-async def stop_simulation(asset_id: int) -> dict[str, Any]:
+async def stop_simulation(asset_id: int, session_id: int | None = None) -> dict[str, Any]:
+    require_simulation(asset_id, session_id)
     stopped = await acquisition_manager.stop_asset_session(asset_id)
     return {"asset_id": asset_id, "stopped": stopped}
 
 
 @router.patch("/simulation/{asset_id}")
-def update_simulation(asset_id: int, payload: SimulationUpdateRequest) -> dict[str, Any]:
+def update_simulation(asset_id: int, payload: SimulationUpdateRequest, session_id: int | None = None) -> dict[str, Any]:
+    require_simulation(asset_id, session_id)
     ok = acquisition_manager.update_simulation_params(asset_id, payload.model_dump(exclude_unset=True))
     if not ok:
         raise HTTPException(status_code=404, detail="No active simulation session for asset")

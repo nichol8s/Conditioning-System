@@ -82,6 +82,11 @@ for ($i = 0; $i -lt 40; $i++) {
     try {
         $resp = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/v1/health" -TimeoutSec 2 -ErrorAction Stop
         if ($resp.status -eq "ok") {
+            $ready = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/v1/ready" -TimeoutSec 5 -ErrorAction Stop
+            if (-not $ready.ready -or -not $ready.database) {
+                Start-Sleep -Milliseconds 500
+                continue
+            }
             $backendReady = $true
             break
         }
@@ -91,7 +96,7 @@ for ($i = 0; $i -lt 40; $i++) {
 }
 
 if (-not $backendReady) {
-    Write-Host "Backend failed to pass /api/v1/health within 20s." -ForegroundColor Red
+    Write-Host "Backend failed the health or database readiness check." -ForegroundColor Red
     Stop-Process -Id $backendProc.Id -Force -ErrorAction SilentlyContinue
     if (Test-Path $backendErr) { Get-Content $backendErr -Tail 40 }
     exit 1

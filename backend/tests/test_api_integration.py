@@ -80,6 +80,12 @@ def test_end_to_end_api_workflows(client):
         },
     )
     assert sim_start.status_code == 200
+    sid = sim_start.json()["session_id"]
+    active = next(s for s in client.get("/api/v1/simulation/active").json() if s["asset_id"] == asset_id)
+    assert active["session_id"] == sid
+    assert active["config"]["rpm"] == 1800
+    assert client.post(f"/api/v1/simulation/{asset_id}/stop?session_id={sid+1}").status_code == 409
+    assert client.post("/api/v1/simulation/start", json={"asset_id": asset_id}).status_code == 409
 
     with client.websocket_connect(f"/api/v1/ws/assets/{asset_id}?client_id=pytest-ws") as ws:
         msg = ws.receive_json()

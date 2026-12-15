@@ -1,3 +1,11 @@
+# Studio release status
+
+The public product story, Studio routing, motor, session controls and browser validation are implemented. See FINAL_IMPLEMENTATION_REPORT.md for coverage. Remaining validation includes the physical sensor chain, extended GPU profiling, complete keyboard and touch testing and a calibrated asset-specific model. Existing reports and dataset workflows remain available in Studio.
+
+---
+
+## Earlier release notes
+
 # VERTEX 2.0 — Implementation Progress
 
 **Current Branch:** `feature/vertex-2.0`  

@@ -51,21 +51,21 @@ export function CommandPalette({
     };
 
     const navCommands: CommandItem[] = [
-      { id: "nav-home", group: "Navigation", label: "Overview", subtitle: "VERTEX 2.0 platform homepage", icon: <Home className="w-4 h-4" />, action: () => go("/") },
-      { id: "nav-mon", group: "Monitor", label: "Live Monitoring", subtitle: "Real-time triaxial waveforms & telemetry", icon: <Activity className="w-4 h-4" />, action: () => go("/monitoring") },
-      { id: "nav-ana", group: "Monitor", label: "Signal Analytics", subtitle: "FFT spectrum, Welch PSD & harmonics", icon: <Waves className="w-4 h-4" />, action: () => go("/analytics") },
-      { id: "nav-thm", group: "Monitor", label: "Thermal Analysis", subtitle: "Temperature limits, rate-of-change & anomalies", icon: <Thermometer className="w-4 h-4" />, action: () => go("/thermal") },
-      { id: "nav-ast", group: "Monitor", label: "Asset Management", subtitle: "Register, configure & inspect machines", icon: <Boxes className="w-4 h-4" />, action: () => go("/assets") },
-      { id: "nav-vis", group: "Inspect", label: "Vision Inspection", subtitle: "Surface image quality & corrosion screening", icon: <Eye className="w-4 h-4" />, action: () => go("/vision") },
-      { id: "nav-mnt", group: "Intelligence", label: "Predictive Maintenance", subtitle: "Health trends, work orders & RUL", icon: <Wrench className="w-4 h-4" />, action: () => go("/maintenance") },
-      { id: "nav-ai", group: "Intelligence", label: "VERTEX Intelligence", subtitle: "Grounded read-only AI maintenance assistant", icon: <Bot className="w-4 h-4" />, action: () => go("/assistant") },
-      { id: "nav-mdl", group: "Intelligence", label: "Model Management", subtitle: "Registry, confusion matrices & training", icon: <Cpu className="w-4 h-4" />, action: () => go("/models") },
-      { id: "nav-alt", group: "Intelligence", label: "Alerts", subtitle: "Incident queue, acknowledgement & resolution", icon: <AlertTriangle className="w-4 h-4" />, action: () => go("/alerts") },
-      { id: "nav-sim", group: "Resources", label: "Simulation Lab", subtitle: "Interactive fault synthesis & ML testing", icon: <FlaskConical className="w-4 h-4" />, action: () => go("/simulation") },
-      { id: "nav-rpl", group: "Resources", label: "Dataset & Replay", subtitle: "CSV upload, validation & historical playback", icon: <Database className="w-4 h-4" />, action: () => go("/replay") },
-      { id: "nav-rep", group: "Resources", label: "Reports", subtitle: "Export PDF and CSV engineering reports", icon: <FileBarChart2 className="w-4 h-4" />, action: () => go("/reports") },
-      { id: "nav-doc", group: "Resources", label: "Documentation", subtitle: "Architecture, DSP, ML & API docs", icon: <BookOpen className="w-4 h-4" />, action: () => go("/docs") },
-      { id: "nav-set", group: "System", label: "Settings", subtitle: "Units, retention, diagnostics & theme", icon: <Settings className="w-4 h-4" />, action: () => go("/settings") },
+      { id: "nav-home", group: "Navigation", label: "Overview", subtitle: "VERTEX 2.0 platform homepage", icon: <Home className="w-4 h-4" />, action: () => go("/studio") },
+      { id: "nav-mon", group: "Monitor", label: "Live Monitoring", subtitle: "Real-time triaxial waveforms & telemetry", icon: <Activity className="w-4 h-4" />, action: () => go("/studio/monitoring") },
+      { id: "nav-ana", group: "Monitor", label: "Signal Analytics", subtitle: "FFT spectrum, Welch PSD & harmonics", icon: <Waves className="w-4 h-4" />, action: () => go("/studio/analytics") },
+      { id: "nav-thm", group: "Monitor", label: "Thermal Analysis", subtitle: "Temperature limits, rate-of-change & anomalies", icon: <Thermometer className="w-4 h-4" />, action: () => go("/studio/thermal") },
+      { id: "nav-ast", group: "Monitor", label: "Asset Management", subtitle: "Register, configure & inspect machines", icon: <Boxes className="w-4 h-4" />, action: () => go("/studio/assets") },
+      { id: "nav-vis", group: "Inspect", label: "Vision Inspection", subtitle: "Surface image quality & corrosion screening", icon: <Eye className="w-4 h-4" />, action: () => go("/studio/vision") },
+      { id: "nav-mnt", group: "Intelligence", label: "Predictive Maintenance", subtitle: "Health trends, work orders & RUL", icon: <Wrench className="w-4 h-4" />, action: () => go("/studio/maintenance") },
+      { id: "nav-ai", group: "Intelligence", label: "VERTEX Intelligence", subtitle: "Grounded read-only AI maintenance assistant", icon: <Bot className="w-4 h-4" />, action: () => go("/studio/assistant") },
+      { id: "nav-mdl", group: "Intelligence", label: "Model Management", subtitle: "Registry, confusion matrices & training", icon: <Cpu className="w-4 h-4" />, action: () => go("/studio/models") },
+      { id: "nav-alt", group: "Intelligence", label: "Alerts", subtitle: "Incident queue, acknowledgement & resolution", icon: <AlertTriangle className="w-4 h-4" />, action: () => go("/studio/alerts") },
+      { id: "nav-sim", group: "Resources", label: "Simulation Lab", subtitle: "Interactive fault synthesis & ML testing", icon: <FlaskConical className="w-4 h-4" />, action: () => go("/studio/simulation") },
+      { id: "nav-rpl", group: "Resources", label: "Dataset & Replay", subtitle: "CSV upload, validation & historical playback", icon: <Database className="w-4 h-4" />, action: () => go("/studio/replay") },
+      { id: "nav-rep", group: "Resources", label: "Reports", subtitle: "Export PDF and CSV engineering reports", icon: <FileBarChart2 className="w-4 h-4" />, action: () => go("/studio/reports") },
+      { id: "nav-doc", group: "Resources", label: "Documentation", subtitle: "Architecture, DSP, ML & API docs", icon: <BookOpen className="w-4 h-4" />, action: () => go("/studio/docs") },
+      { id: "nav-set", group: "System", label: "Settings", subtitle: "Units, retention, diagnostics & theme", icon: <Settings className="w-4 h-4" />, action: () => go("/studio/settings") },
     ];
 
     const quickActions: CommandItem[] = [
@@ -77,7 +77,7 @@ export function CommandPalette({
         icon: <FlaskConical className="w-4 h-4 text-[#00E5B0]" />,
         action: () => {
           setOperatingMode("simulation");
-          go("/simulation");
+          go("/studio/simulation");
         },
       },
       {
@@ -88,7 +88,7 @@ export function CommandPalette({
         icon: <Activity className="w-4 h-4 text-[#00E5B0]" />,
         action: () => {
           setOperatingMode("live");
-          go("/monitoring");
+          go("/studio/monitoring");
         },
       },
     ];
@@ -101,7 +101,7 @@ export function CommandPalette({
       icon: <Boxes className="w-4 h-4 text-[#A3A3A3]" />,
       action: () => {
         setSelectedAssetId(a.id);
-        go(`/assets/${a.id}`);
+        go(`/studio/assets/${a.id}`);
       },
     }));
 
