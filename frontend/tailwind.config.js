@@ -5,20 +5,26 @@ export default {
   theme: {
     extend: {
       colors: {
-        vertex: {
-          bg: "#090d16",
-          surface: "#0f172a",
-          panel: "#151e32",
-          border: "#23304a",
-          accent: "#06b6d4",
-          ok: "#10b981",
-          warn: "#f59e0b",
-          crit: "#ef4444",
-          muted: "#64748b",
+        vx: {
+          black: "#000000",
+          bg: "#080808",
+          surface: "#111111",
+          elevated: "#161616",
+          border: "#242424",
+          borderHover: "#363636",
+          text: "#F5F5F5",
+          secondary: "#A3A3A3",
+          muted: "#737373",
+          accent: "#00E5B0",
+          accentDim: "rgba(0, 229, 176, 0.12)",
+          ok: "#22C55E",
+          warn: "#FFB547",
+          crit: "#FF4545",
         },
       },
       fontFamily: {
         sans: ["Inter", "Segoe UI", "system-ui", "sans-serif"],
+        display: ["Space Grotesk", "Inter", "system-ui", "sans-serif"],
         mono: ["JetBrains Mono", "Consolas", "monospace"],
       },
     },

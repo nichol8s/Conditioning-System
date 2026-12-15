@@ -88,3 +88,5 @@ app.include_router(monitoring.router, prefix=API_PREFIX)
 app.include_router(ml.router, prefix=API_PREFIX)
 app.include_router(operations.router, prefix=API_PREFIX)
 app.include_router(ws.router, prefix=API_PREFIX)
+# Also mount WebSocket route under /ws for clean Vite /ws proxy support
+app.include_router(ws.router)

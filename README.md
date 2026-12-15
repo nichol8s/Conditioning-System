@@ -1,24 +1,25 @@
 # VERTEX 2.0 — Intelligent Industrial Condition Monitoring and Predictive Maintenance Platform
 
-**VERTEX 2.0** is a modular, scientifically defensible, full-stack industrial condition monitoring and predictive maintenance platform built with **FastAPI + Python 3.12** and **React + TypeScript + Vite + Tailwind CSS**.
+**VERTEX 2.0** (*See beyond the surface. Understand your machines before they fail.*) is a modular, scientifically defensible industrial intelligence website and predictive maintenance platform built with **FastAPI + Python 3.12** and **React + TypeScript + Vite + Tailwind CSS**.
+
+![VERTEX 2.0 Homepage](docs/screenshots/01_homepage.png)
 
 ---
 
 ## Key Capabilities
 
-- **Explicit Mode & Provenance Separation:** Cleanly isolates `live` hardware, `simulation`, and CSV `replay` sessions (`data_source` tracked across all readings, features, predictions, health assessments, and alerts).
-- **Hardware & Protocol Adapters:** Common `SensorAdapter` interface supporting `Serial` (ESP32/Arduino/Raspberry Pi/ADXL345), `MQTT`, `USB Camera`, `CSV Replay`, and `Simulation`. Disconnected sensors explicitly display `disconnected` / `unavailable` and never fabricate readings.
-- **Vibration Signal Processing (NumPy + SciPy):** DC removal, linear detrending, optional Butterworth filtering, Hann/Hamming/Rect windowing, coherent-gain-normalized FFT, Welch PSD, 13 time-domain features, Nyquist-bounded $1\times\text{–}5\times$ harmonics, and high-pass filtered velocity RMS integration ($\text{mm/s}$).
-- **Deterministic Physical Simulation Engine:** Seed-reproducible triaxial vibration and thermal simulation across 14 operating/fault scenarios (`healthy`, `tool_wear`, `imbalance`, `misalignment`, `bearing_fault`, `looseness`, `overheating`, `corrosion`, `vibration_spike`, `sensor_disconnect`, `sensor_saturation`, `sensor_noise`, `missing_data`, `combined_faults`).
+- **Modern Pure-Black Interface & Discovery:** Pure-black `#000000` industrial product website with horizontal grouped navigation (**Monitor**, **Inspect**, **Intelligence**, **Resources**), `Ctrl+K` Command Palette, offline-bundled `Space Grotesk` / `Inter` / `JetBrains Mono` typography, and resilient offline recovery UI.
+- **Explicit Mode & Provenance Separation:** Cleanly isolates `live` hardware, `simulation`, and CSV `replay` sessions across both backend persistence (`data_source`) and frontend WebSocket UI rendering.
+- **Hardware & Protocol Adapters:** Standardized `SensorAdapter` interface supporting `Serial` (ESP32/Arduino/Raspberry Pi/ADXL345), `MQTT`, `USB Camera`, `CSV Replay`, and `Simulation`. Disconnected sensors explicitly display `disconnected` / `unavailable` and never fabricate readings.
+- **Vibration Signal Processing (NumPy + SciPy):** DC removal, linear detrending, optional Butterworth filtering, Hann/Hamming/Rect windowing, coherent-gain-normalized FFT, Welch PSD, 13 time-domain features, Nyquist-bounded harmonics, and high-pass filtered velocity RMS integration ($\text{mm/s}$).
+- **Deterministic Physical Simulation Lab:** Seed-reproducible triaxial vibration and thermal simulation across 14 operating/fault scenarios with live FFT/waveform streaming and isolated ML inference without scenario-label leakage.
 - **Audited ML & Modality Engines:**
   - **Vibration Classifier** (`RandomForestClassifier` selected on group-split validation; OOD & low-confidence abstention).
   - **Operating-Context Anomaly Detector** (`IsolationForest` fit strictly on normal operating regimes).
   - **Thermal Analysis Engine** (asset-specific thresholds, rate-of-change, baseline deviation, statistical z-score).
   - **Vision Inspection Engine** (image format/blur/brightness/glare validation + experimental HSV/texture corrosion baseline; supervised defect CNN explicitly marked unavailable without a labeled dataset).
-  - **Multimodal Fusion Engine** (configurable weights, double-counting prevention, missing-modality renormalization, critical single-modality safety overrides).
-  - **Conservative RUL Engine** (linear degradation trend only when sufficient monotonic history exists; otherwise reports unavailable).
-- **Versioned Model Registry:** Atomic artifact writes, SHA-256 checksum verification, validation gates, activation, rollback, and non-blocking background training jobs.
-- **Operations & Intelligence:** Alert deduplication/cooldown/ack/resolve (simulated alerts isolated from external email), maintenance work orders, CSV/PDF reports, and **VERTEX Intelligence** (read-only assistant with local Ollama + deterministic non-LLM fallback).
+  - **Multimodal Fusion & Conservative RUL** (configurable weights, missing-modality renormalization, critical safety overrides, and conservative linear RUL reporting only when sufficient degradation history exists).
+- **VERTEX Intelligence & Operations:** Alert deduplication/cooldown/ack/resolve (simulated alerts isolated from external email), maintenance work orders, CSV/PDF reports, and read-only **VERTEX Intelligence** (local Ollama `qwen3:4b` + deterministic non-LLM fallback).
 
 ---
 
@@ -27,36 +28,37 @@
 ```text
 Conditioning-System/
 ├── backend/              # FastAPI REST + WebSockets, SQLAlchemy 2.0, Alembic, DSP, ML, Workers
-├── frontend/             # React 18 + TypeScript + Vite + Tailwind CSS (14 operational pages)
+├── frontend/             # React 18 + TypeScript + Vite + Tailwind CSS (Pure-Black Website + 14+ Workspaces)
 ├── training/             # Audited group-split training pipeline
 ├── datasets/             # Quarantined legacy CSVs, processed datasets & JSON manifests
-├── models/               # Versioned artifacts & registry
-├── scripts/              # Windows PowerShell setup, start, stop, test & demo scripts
-├── tests/                # Playwright E2E browser inspection
+├── models/               # Versioned artifacts & registry (SHA-256 verified)
+├── scripts/              # Windows PowerShell setup, start, status, stop, test & demo scripts
+├── tests/                # Playwright E2E browser inspection (online, offline recovery, persistence)
 ├── legacy/               # Preserved original Streamlit apps, legacy pickles, plots & docs
-└── docs/                 # Audit, architecture, ML methodology, reports & screenshots
+├── docs/                 # Audits, architecture, ML methodology, repair/UI/browser reports & screenshots
+└── START_VERTEX.bat      # Double-click Windows launcher
 ```
 
 ---
 
 ## Quick Start (Native Windows 11)
 
-**Prerequisites:** Python 3.12+, Node.js 20+, optional Ollama (`qwen3:4b` supported).
+**Prerequisites:** Python 3.12+, Node.js 18+, optional Ollama (`qwen3:4b`). See [Startup Guide](file:///c:/collegeproject/Conditioning-System-main/docs/STARTUP_GUIDE.md) for full details.
 
 ```powershell
-# 1. Setup virtual environment, dependencies, DB migrations, bootstrap models & frontend build
+# 1. One-time setup (venv, dependencies, DB migrations, bootstrap ML models, frontend build)
 .\scripts\setup.ps1
 
-# 2. Launch FastAPI backend (http://127.0.0.1:8000) & React UI (http://127.0.0.1:5173)
+# 2. Launch FastAPI backend (127.0.0.1:8000) & React UI (127.0.0.1:5173) after health verification
 .\scripts\start.ps1
 
-# 3. Run automated backend + frontend tests
+# 3. Inspect live service health & readiness
+.\scripts\status.ps1
+
+# 4. Run all automated backend (Pytest) + frontend (tsc/vite build + Vitest) tests
 .\scripts\test.ps1
 
-# 4. Run API end-to-end demonstration
-.\scripts\demo.ps1
-
-# 5. Stop background servers
+# 5. Stop only managed VERTEX processes
 .\scripts\stop.ps1
 ```
 
@@ -66,8 +68,7 @@ Docker deployment is also available via `docker compose up --build`.
 
 ## Documentation Index
 
-- [Repository Audit](file:///docs/REPOSITORY_AUDIT.md) | [Bug Register](file:///docs/BUG_REGISTER.md) | [Baseline Results](file:///docs/BASELINE_TEST_RESULTS.md)
-- [Architecture](file:///docs/ARCHITECTURE.md) | [API Reference](file:///docs/API_REFERENCE.md) | [Hardware Integration](file:///docs/HARDWARE_INTEGRATION.md)
-- [Signal Processing](file:///docs/SIGNAL_PROCESSING.md) | [ML Methodology](file:///docs/ML_METHODOLOGY.md) | [Model Cards](file:///docs/MODEL_CARDS.md)
-- [Dataset Provenance](file:///docs/DATASET_PROVENANCE.md) | [Security Review](file:///docs/SECURITY_REVIEW.md)
-- [User & Demo Guide](file:///docs/USER_GUIDE.md) | [Known Limitations](file:///docs/KNOWN_LIMITATIONS.md)
+- [Backend Repair Report](file:///c:/collegeproject/Conditioning-System-main/docs/BACKEND_REPAIR_REPORT.md) | [UI Redesign Report](file:///c:/collegeproject/Conditioning-System-main/docs/UI_REDESIGN_REPORT.md) | [Browser Test Report](file:///c:/collegeproject/Conditioning-System-main/docs/BROWSER_TEST_REPORT.md) | [Startup Guide](file:///c:/collegeproject/Conditioning-System-main/docs/STARTUP_GUIDE.md)
+- [Repository Audit](file:///c:/collegeproject/Conditioning-System-main/docs/REPOSITORY_AUDIT.md) | [Bug Register](file:///c:/collegeproject/Conditioning-System-main/docs/BUG_REGISTER.md) | [Architecture](file:///c:/collegeproject/Conditioning-System-main/docs/ARCHITECTURE.md) | [API Reference](file:///c:/collegeproject/Conditioning-System-main/docs/API_REFERENCE.md)
+- [Signal Processing](file:///c:/collegeproject/Conditioning-System-main/docs/SIGNAL_PROCESSING.md) | [ML Methodology](file:///c:/collegeproject/Conditioning-System-main/docs/ML_METHODOLOGY.md) | [Model Cards](file:///c:/collegeproject/Conditioning-System-main/docs/MODEL_CARDS.md) | [Dataset Provenance](file:///c:/collegeproject/Conditioning-System-main/docs/DATASET_PROVENANCE.md)
+- [Security Review](file:///c:/collegeproject/Conditioning-System-main/docs/SECURITY_REVIEW.md) | [Performance Report](file:///c:/collegeproject/Conditioning-System-main/docs/PERFORMANCE_REPORT.md) | [Known Limitations](file:///c:/collegeproject/Conditioning-System-main/docs/KNOWN_LIMITATIONS.md)

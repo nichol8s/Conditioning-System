@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Download, FileBarChart2 } from "lucide-react";
 import { apiFetch, getApiBase } from "../api/client";
 import { useAppStore } from "../stores/useAppStore";
-import { LoadingSpinner } from "../components/UiPrimitives";
+import { LoadingState, PageHeader, SectionCard } from "../components/DesignSystem";
 
 const REPORT_TYPES = [
   { value: "machine_health", label: "Machine Health Report" },
@@ -36,27 +36,28 @@ export function ReportsPage() {
   };
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold">Engineering Reports</h1>
-          <p className="text-xs text-slate-400">Export CSV and PDF reports generated directly from persisted database records</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <a href={downloadUrl("csv")} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-vertex-border bg-vertex-panel text-xs hover:bg-slate-800">
-            <Download className="w-3.5 h-3.5 text-cyan-400" /> Export CSV
-          </a>
-          <a href={downloadUrl("pdf")} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-xs font-semibold text-white">
-            <FileBarChart2 className="w-3.5 h-3.5" /> Export PDF
-          </a>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="RESOURCES // EXPORTS"
+        title="Engineering Reports"
+        description="Generate structured CSV and ReportLab PDF diagnostics directly from persisted database telemetry."
+        actions={
+          <div className="flex items-center gap-2">
+            <a href={downloadUrl("csv")} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#242424] bg-[#111111] hover:border-[#363636] text-xs">
+              <Download className="w-3.5 h-3.5 text-[#00E5B0]" /> Export CSV
+            </a>
+            <a href={downloadUrl("pdf")} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#00E5B0] hover:bg-[#00cca0] text-xs font-semibold text-black">
+              <FileBarChart2 className="w-3.5 h-3.5" /> Export PDF
+            </a>
+          </div>
+        }
+      />
 
       <div className="flex flex-wrap gap-3 text-xs">
-        <select value={reportType} onChange={(e) => setReportType(e.target.value)} className="bg-vertex-panel border border-vertex-border rounded-lg px-3 py-1.5">
+        <select aria-label="Report Type" value={reportType} onChange={(e) => setReportType(e.target.value)} className="bg-[#111111] border border-[#242424] rounded-lg px-3 py-2">
           {REPORT_TYPES.map((rt) => <option key={rt.value} value={rt.value}>{rt.label}</option>)}
         </select>
-        <select value={sourceFilter} onChange={(e) => setSourceFilter(e.target.value)} className="bg-vertex-panel border border-vertex-border rounded-lg px-3 py-1.5">
+        <select aria-label="Source Filter" value={sourceFilter} onChange={(e) => setSourceFilter(e.target.value)} className="bg-[#111111] border border-[#242424] rounded-lg px-3 py-2">
           <option value="">All Sources</option>
           <option value="live">Live Only</option>
           <option value="simulation">Simulation Only</option>
@@ -65,16 +66,13 @@ export function ReportsPage() {
       </div>
 
       {isLoading ? (
-        <LoadingSpinner />
+        <LoadingState />
       ) : (
-        <div className="bg-vertex-panel border border-vertex-border rounded-xl p-4 space-y-3">
-          <div className="text-xs text-slate-400">
-            Generated Preview &bull; Filter: <strong>{String(report?.data_source_filter)}</strong>
-          </div>
-          <pre className="bg-vertex-surface border border-vertex-border rounded-lg p-3 text-xs font-mono overflow-x-auto max-h-[480px] text-slate-300">
+        <SectionCard title="Structured Report Preview" subtitle={`Filter: ${String(report?.data_source_filter ?? "all")}`}>
+          <pre className="bg-[#080808] border border-[#242424] rounded-xl p-4 text-xs font-mono overflow-x-auto max-h-[500px] text-[#A3A3A3]">
             {JSON.stringify(report, null, 2)}
           </pre>
-        </div>
+        </SectionCard>
       )}
     </div>
   );

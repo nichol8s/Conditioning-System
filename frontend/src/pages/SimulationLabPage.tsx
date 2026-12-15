@@ -4,9 +4,20 @@ import { Area, AreaChart, CartesianGrid, Line, LineChart, ResponsiveContainer, T
 import { apiFetch } from "../api/client";
 import { useAssetTelemetry } from "../hooks/useAssetTelemetry";
 import { useAppStore } from "../stores/useAppStore";
-import { ErrorBanner, MetricCard, StatusBadge } from "../components/UiPrimitives";
+import { DataReadout, ErrorBanner, PageHeader, SectionCard, StatusPill } from "../components/DesignSystem";
 
-const SCENARIOS = [
+const PRESET_SCENARIOS = [
+  { id: "healthy", label: "Healthy Machine", sev: 0.0 },
+  { id: "tool_wear", label: "Gradual Tool Wear", sev: 0.55 },
+  { id: "imbalance", label: "Rotor Imbalance", sev: 0.6 },
+  { id: "bearing_fault", label: "Bearing Fault", sev: 0.85 },
+  { id: "misalignment", label: "Misalignment", sev: 0.65 },
+  { id: "looseness", label: "Mechanical Looseness", sev: 0.7 },
+  { id: "overheating", label: "Overheating", sev: 0.8 },
+  { id: "sensor_disconnect", label: "Sensor Disconnection", sev: 0.0 },
+];
+
+const ALL_SCENARIOS = [
   "healthy",
   "tool_wear",
   "imbalance",
@@ -23,6 +34,40 @@ const SCENARIOS = [
   "combined_faults",
 ];
 
+function SimulatedMachineSchematic({ scenario, rpm, severity, running }: { scenario: string; rpm: number; severity: number; running: boolean }) {
+  const spinDur = Math.max(0.4, 60 / Math.max(rpm, 60) * 6);
+  const stressColor =
+    scenario === "sensor_disconnect"
+      ? "#666666"
+      : scenario === "healthy"
+      ? "#00E5B0"
+      : severity > 0.65 || scenario === "overheating"
+      ? "#FF4545"
+      : "#FFB547";
+
+  return (
+    <div className="bg-[#080808] border border-[#242424] rounded-xl p-3 flex items-center justify-between gap-4">
+      <svg viewBox="0 0 120 80" className="w-28 h-20 shrink-0" aria-hidden="true">
+        <rect x="6" y="16" width="38" height="48" rx="4" fill="#111111" stroke="#242424" />
+        <rect x="44" y="34" width="34" height="12" fill="#161616" stroke="#363636" />
+        <g style={{ transformOrigin: "94px 40px", animation: running && scenario !== "sensor_disconnect" ? `spin ${spinDur}s linear infinite` : "none" }}>
+          <circle cx="94" cy="40" r="18" fill="none" stroke={stressColor} strokeWidth="2" />
+          <line x1="94" y1="22" x2="94" y2="58" stroke="#242424" strokeWidth="1.5" />
+          <line x1="76" y1="40" x2="112" y2="40" stroke="#242424" strokeWidth="1.5" />
+          <circle cx="94" cy="40" r="4" fill={stressColor} />
+        </g>
+      </svg>
+      <div className="text-xs space-y-1 flex-1 min-w-0">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-[#FFB547]">SIMULATED SCHEMATIC</div>
+        <div className="font-semibold text-[#F5F5F5] truncate">{scenario.replace(/_/g, " ")}</div>
+        <div className="font-mono text-[11px] text-[#888888]">
+          {(rpm / 60).toFixed(1)} Hz &bull; Severity {(severity * 100).toFixed(0)}%
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function SimulationLabPage() {
   const { selectedAssetId, setOperatingMode } = useAppStore();
   const telemetry = useAssetTelemetry(selectedAssetId);
@@ -37,13 +82,16 @@ export function SimulationLabPage() {
   const [seed, setSeed] = useState(42);
   const [speedMultiplier, setSpeedMultiplier] = useState(1.0);
   const [simState, setSimState] = useState<"idle" | "running" | "paused">("idle");
+  const [isStarting, setIsStarting] = useState(false);
   const [errMsg, setErrMsg] = useState<string | null>(null);
 
   const startSim = async () => {
+    if (isStarting || simState === "running") return;
     if (!selectedAssetId) {
-      setErrMsg("Select or register an asset first.");
+      setErrMsg("Register or select an asset first.");
       return;
     }
+    setIsStarting(true);
     setErrMsg(null);
     try {
       setOperatingMode("simulation");
@@ -67,6 +115,8 @@ export function SimulationLabPage() {
       setSimState("running");
     } catch (e) {
       setErrMsg((e as Error).message);
+    } finally {
+      setIsStarting(false);
     }
   };
 
@@ -103,7 +153,7 @@ export function SimulationLabPage() {
     try {
       await apiFetch(`/simulation/${selectedAssetId}`, { method: "PATCH", body: JSON.stringify(patch) });
     } catch {
-      // ignore if already stopped
+      // ignore if stopped
     }
   };
 
@@ -112,144 +162,192 @@ export function SimulationLabPage() {
   const fftData = snap?.fft ? snap.fft.frequencies_hz.map((f, i) => ({ freq: f, amp: snap.fft!.amplitudes_g[i] })) : [];
 
   return (
-    <div className="space-y-5">
-      <div className="bg-amber-500/15 border border-amber-500/40 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-200">
-        <span>
-          <strong>SIMULATION LAB BANNER:</strong> Deterministic physical waveform synthesis. ML models infer purely from generated measurements (scenario label is hidden from inference).
-        </span>
-        <StatusBadge status={simState === "running" ? "simulated" : simState === "paused" ? "paused" : "disconnected"} label={simState.toUpperCase()} />
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="RESOURCES // SYNTHESIS ENGINE"
+        title="Simulation Lab"
+        description="Deterministic triaxial waveform & thermal generator. ML inference runs purely on generated measurements without scenario-label leakage."
+        actions={<StatusPill status={simState === "running" ? "simulated" : simState === "paused" ? "paused" : "disconnected"} label={simState.toUpperCase()} />}
+      />
 
       {errMsg && <ErrorBanner message={errMsg} />}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="bg-vertex-panel border border-vertex-border rounded-xl p-4 space-y-3 text-xs">
-          <h2 className="text-sm font-semibold">Simulation Parameters</h2>
+      {/* Preset Scenario Selector */}
+      <div className="flex flex-wrap gap-2">
+        {PRESET_SCENARIOS.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => {
+              setScenario(p.id);
+              setFaultSeverity(p.sev);
+              pushLiveUpdate({ scenario: p.id, fault_severity: p.sev });
+            }}
+            className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+              scenario === p.id
+                ? "bg-[#00E5B0]/15 border-[#00E5B0]/50 text-[#00E5B0]"
+                : "bg-[#111111] border-[#242424] text-[#A3A3A3] hover:text-[#F5F5F5]"
+            }`}
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
 
-          <label className="block space-y-1">
-            <span className="text-slate-400">Scenario</span>
-            <select
-              value={scenario}
-              onChange={(e) => {
-                setScenario(e.target.value);
-                pushLiveUpdate({ scenario: e.target.value });
-              }}
-              className="w-full bg-vertex-surface border border-vertex-border rounded-lg px-2.5 py-1.5"
-            >
-              {SCENARIOS.map((sc) => (
-                <option key={sc} value={sc}>{sc.replace(/_/g, " ")}</option>
-              ))}
-            </select>
-          </label>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-4 space-y-4">
+          <SimulatedMachineSchematic scenario={scenario} rpm={rpm} severity={faultSeverity} running={simState === "running"} />
 
-          <label className="block space-y-1">
-            <span className="text-slate-400">Fault Severity: {faultSeverity.toFixed(2)}</span>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.05}
-              value={faultSeverity}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                setFaultSeverity(v);
-                pushLiveUpdate({ fault_severity: v });
-              }}
-              className="w-full"
-            />
-          </label>
+          <SectionCard title="Experiment Controls" className="space-y-3 text-xs">
+            <label className="block space-y-1">
+              <span className="text-[#888888]">Scenario (All 14)</span>
+              <select
+                aria-label="Simulation Scenario"
+                value={scenario}
+                onChange={(e) => {
+                  setScenario(e.target.value);
+                  pushLiveUpdate({ scenario: e.target.value });
+                }}
+                className="w-full bg-[#080808] border border-[#242424] rounded-lg px-2.5 py-2 text-[#F5F5F5]"
+              >
+                {ALL_SCENARIOS.map((sc) => (
+                  <option key={sc} value={sc}>{sc.replace(/_/g, " ")}</option>
+                ))}
+              </select>
+            </label>
 
-          <div className="grid grid-cols-2 gap-2">
-            <label className="space-y-1">
-              <span className="text-slate-400">RPM ({(rpm / 60).toFixed(1)} Hz)</span>
-              <input type="number" value={rpm} onChange={(e) => { const v = Number(e.target.value); setRpm(v); pushLiveUpdate({ rpm: v }); }} className="w-full bg-vertex-surface border border-vertex-border rounded px-2 py-1.5" />
+            <label className="block space-y-1">
+              <span className="text-[#888888]">Fault Severity: <strong className="font-mono text-[#F5F5F5]">{faultSeverity.toFixed(2)}</strong></span>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={faultSeverity}
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  setFaultSeverity(v);
+                  pushLiveUpdate({ fault_severity: v });
+                }}
+                className="w-full accent-[#00E5B0]"
+              />
             </label>
-            <label className="space-y-1">
-              <span className="text-slate-400">Load (%)</span>
-              <input type="number" min={0} max={150} value={loadPct} onChange={(e) => { const v = Number(e.target.value); setLoadPct(v); pushLiveUpdate({ load_pct: v }); }} className="w-full bg-vertex-surface border border-vertex-border rounded px-2 py-1.5" />
-            </label>
-            <label className="space-y-1">
-              <span className="text-slate-400">Noise Level</span>
-              <input type="number" step={0.01} min={0} max={2} value={noiseLevel} onChange={(e) => { const v = Number(e.target.value); setNoiseLevel(v); pushLiveUpdate({ noise_level: v }); }} className="w-full bg-vertex-surface border border-vertex-border rounded px-2 py-1.5" />
-            </label>
-            <label className="space-y-1">
-              <span className="text-slate-400">Sampling (Hz)</span>
-              <input type="number" min={50} max={10000} value={samplingRateHz} onChange={(e) => setSamplingRateHz(Number(e.target.value))} className="w-full bg-vertex-surface border border-vertex-border rounded px-2 py-1.5" />
-            </label>
-            <label className="space-y-1">
-              <span className="text-slate-400">Duration (s)</span>
-              <input type="number" min={5} max={3600} value={durationS} onChange={(e) => setDurationS(Number(e.target.value))} className="w-full bg-vertex-surface border border-vertex-border rounded px-2 py-1.5" />
-            </label>
-            <label className="space-y-1">
-              <span className="text-slate-400">Seed</span>
-              <input type="number" value={seed} onChange={(e) => setSeed(Number(e.target.value))} className="w-full bg-vertex-surface border border-vertex-border rounded px-2 py-1.5" />
-            </label>
-          </div>
 
-          <label className="block space-y-1">
-            <span className="text-slate-400">Playback Speed: {speedMultiplier}x</span>
-            <input type="range" min={0.5} max={5} step={0.5} value={speedMultiplier} onChange={(e) => { const v = Number(e.target.value); setSpeedMultiplier(v); pushLiveUpdate({ speed_multiplier: v }); }} className="w-full" />
-          </label>
+            <div className="grid grid-cols-2 gap-2.5">
+              <label className="space-y-1">
+                <span className="text-[#888888]">RPM ({(rpm / 60).toFixed(1)} Hz)</span>
+                <input type="number" value={rpm} onChange={(e) => { const v = Number(e.target.value); setRpm(v); pushLiveUpdate({ rpm: v }); }} className="w-full bg-[#080808] border border-[#242424] rounded-lg px-2.5 py-1.5 font-mono" />
+              </label>
+              <label className="space-y-1">
+                <span className="text-[#888888]">Load (%)</span>
+                <input type="number" min={0} max={150} value={loadPct} onChange={(e) => { const v = Number(e.target.value); setLoadPct(v); pushLiveUpdate({ load_pct: v }); }} className="w-full bg-[#080808] border border-[#242424] rounded-lg px-2.5 py-1.5 font-mono" />
+              </label>
+              <label className="space-y-1">
+                <span className="text-[#888888]">Noise Level</span>
+                <input type="number" step={0.01} min={0} max={2} value={noiseLevel} onChange={(e) => { const v = Number(e.target.value); setNoiseLevel(v); pushLiveUpdate({ noise_level: v }); }} className="w-full bg-[#080808] border border-[#242424] rounded-lg px-2.5 py-1.5 font-mono" />
+              </label>
+              <label className="space-y-1">
+                <span className="text-[#888888]">Sampling (Hz)</span>
+                <input type="number" min={50} max={10000} value={samplingRateHz} onChange={(e) => setSamplingRateHz(Number(e.target.value))} className="w-full bg-[#080808] border border-[#242424] rounded-lg px-2.5 py-1.5 font-mono" />
+              </label>
+              <label className="space-y-1">
+                <span className="text-[#888888]">Duration (s)</span>
+                <input type="number" min={5} max={3600} value={durationS} onChange={(e) => setDurationS(Number(e.target.value))} className="w-full bg-[#080808] border border-[#242424] rounded-lg px-2.5 py-1.5 font-mono" />
+              </label>
+              <label className="space-y-1">
+                <span className="text-[#888888]">Seed</span>
+                <input type="number" value={seed} onChange={(e) => setSeed(Number(e.target.value))} className="w-full bg-[#080808] border border-[#242424] rounded-lg px-2.5 py-1.5 font-mono" />
+              </label>
+            </div>
 
-          <div className="flex flex-wrap gap-2 pt-2">
-            <button type="button" onClick={startSim} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">
-              <Play className="w-3.5 h-3.5" /> Start
-            </button>
-            {simState === "running" ? (
-              <button type="button" onClick={pauseSim} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-semibold">
-                <Pause className="w-3.5 h-3.5" /> Pause
+            <label className="block space-y-1">
+              <span className="text-[#888888]">Speed Multiplier: <strong className="font-mono text-[#F5F5F5]">{speedMultiplier}x</strong></span>
+              <input type="range" min={0.5} max={5} step={0.5} value={speedMultiplier} onChange={(e) => { const v = Number(e.target.value); setSpeedMultiplier(v); pushLiveUpdate({ speed_multiplier: v }); }} className="w-full accent-[#00E5B0]" />
+            </label>
+
+            <div className="flex flex-wrap gap-2 pt-2">
+              <button
+                type="button"
+                disabled={isStarting || simState === "running"}
+                onClick={startSim}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#00E5B0] hover:bg-[#00cca0] text-black font-semibold disabled:opacity-40"
+              >
+                <Play className="w-3.5 h-3.5" /> Start
               </button>
-            ) : simState === "paused" ? (
-              <button type="button" onClick={resumeSim} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-semibold">
-                <Play className="w-3.5 h-3.5" /> Resume
+              {simState === "running" && (
+                <button type="button" onClick={pauseSim} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#FFB547] text-black font-semibold">
+                  <Pause className="w-3.5 h-3.5" /> Pause
+                </button>
+              )}
+              {simState === "paused" && (
+                <button type="button" onClick={resumeSim} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#00E5B0] text-black font-semibold">
+                  <Play className="w-3.5 h-3.5" /> Resume
+                </button>
+              )}
+              <button type="button" onClick={stopSim} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#FF4545] text-white font-semibold">
+                <Square className="w-3.5 h-3.5" /> Stop
               </button>
-            ) : null}
-            <button type="button" onClick={stopSim} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-semibold">
-              <Square className="w-3.5 h-3.5" /> Stop
-            </button>
-            <button type="button" onClick={resetForm} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-vertex-border hover:bg-slate-800">
-              <RotateCcw className="w-3.5 h-3.5" /> Reset
-            </button>
-          </div>
+              <button type="button" onClick={resetForm} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#161616] border border-[#242424] text-[#F5F5F5]">
+                <RotateCcw className="w-3.5 h-3.5" /> Reset
+              </button>
+            </div>
+          </SectionCard>
         </div>
 
-        <div className="lg:col-span-2 space-y-4">
+        <div className="lg:col-span-8 space-y-4">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <MetricCard title="ML Prediction" value={snap?.vibration_prediction?.predicted_class || "Awaiting"} subtitle={snap?.vibration_prediction?.confidence != null ? `Conf: ${(snap.vibration_prediction.confidence * 100).toFixed(1)}%` : undefined} />
-            <MetricCard title="Health Score" value={snap?.health?.overall_score != null ? `${snap.health.overall_score.toFixed(1)}` : "Unknown"} subtitle={snap?.health?.condition_category} />
-            <MetricCard title="Anomaly Index" value={snap?.anomaly?.anomaly_score != null ? snap.anomaly.anomaly_score.toFixed(3) : "N/A"} subtitle={snap?.anomaly?.is_anomalous ? "Outlier" : "Normal envelope"} />
-            <MetricCard title="RMS / Dom. Freq" value={snap?.time_features?.rms != null ? `${Number(snap.time_features.rms).toFixed(3)} g` : "N/A"} subtitle={snap?.frequency_features ? `${snap.frequency_features.dominant_freq_hz.toFixed(1)} Hz` : undefined} />
+            <DataReadout
+              title="ML Prediction"
+              value={snap?.vibration_prediction?.predicted_class || "Awaiting"}
+              subtitle={snap?.vibration_prediction?.confidence != null ? `Conf: ${(snap.vibration_prediction.confidence * 100).toFixed(1)}%` : undefined}
+              tone={snap?.vibration_prediction?.predicted_class === "Severe" ? "crit" : snap?.vibration_prediction?.predicted_class === "Healthy" ? "ok" : "default"}
+            />
+            <DataReadout
+              title="Health Index"
+              value={snap?.health?.overall_score != null ? snap.health.overall_score.toFixed(1) : "—"}
+              unit="/ 100"
+              subtitle={snap?.health?.condition_category}
+            />
+            <DataReadout
+              title="Anomaly Index"
+              value={snap?.anomaly?.anomaly_score != null ? snap.anomaly.anomaly_score.toFixed(3) : "—"}
+              subtitle={snap?.anomaly?.is_anomalous ? "Outlier" : "Normal envelope"}
+            />
+            <DataReadout
+              title="RMS / Dom. Freq"
+              value={snap?.time_features?.rms != null ? Number(snap.time_features.rms).toFixed(3) : "—"}
+              unit={snap?.time_features?.rms != null ? "g" : undefined}
+              subtitle={snap?.frequency_features ? `${snap.frequency_features.dominant_freq_hz.toFixed(1)} Hz` : undefined}
+            />
           </div>
 
-          <div className="bg-vertex-panel border border-vertex-border rounded-xl p-4">
-            <h3 className="text-sm font-semibold mb-2">Generated Triaxial Waveform (X-axis) [g]</h3>
-            <div className="h-52">
+          <SectionCard title="Generated Triaxial Waveform (X-axis) [g]">
+            <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={waveform}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                  <XAxis dataKey="seq" stroke="#64748b" tick={{ fontSize: 10 }} />
-                  <YAxis stroke="#64748b" tick={{ fontSize: 10 }} />
-                  <Tooltip contentStyle={{ backgroundColor: "#0f172a", borderColor: "#334155", fontSize: 12 }} />
-                  <Line type="monotone" dataKey="x" name="Accel X (g)" stroke="#06b6d4" dot={false} isAnimationActive={false} />
+                  <CartesianGrid stroke="#1c1c1c" strokeDasharray="3 3" />
+                  <XAxis dataKey="seq" stroke="#666666" tick={{ fontSize: 10 }} />
+                  <YAxis stroke="#666666" tick={{ fontSize: 10 }} />
+                  <Tooltip contentStyle={{ backgroundColor: "#111111", borderColor: "#242424", fontSize: 12, color: "#F5F5F5" }} />
+                  <Line type="monotone" dataKey="x" name="Accel X (g)" stroke="#00E5B0" dot={false} isAnimationActive={false} strokeWidth={1.6} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
-          </div>
+          </SectionCard>
 
-          <div className="bg-vertex-panel border border-vertex-border rounded-xl p-4">
-            <h3 className="text-sm font-semibold mb-2">Live FFT Spectrum [g]</h3>
-            <div className="h-44">
+          <SectionCard title="Live FFT Spectrum [g]">
+            <div className="h-48">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={fftData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                  <XAxis dataKey="freq" stroke="#64748b" tick={{ fontSize: 10 }} />
-                  <YAxis stroke="#64748b" tick={{ fontSize: 10 }} />
-                  <Tooltip contentStyle={{ backgroundColor: "#0f172a", borderColor: "#334155", fontSize: 12 }} />
-                  <Area type="monotone" dataKey="amp" name="FFT (g)" stroke="#10b981" fill="#10b981" fillOpacity={0.2} isAnimationActive={false} />
+                  <CartesianGrid stroke="#1c1c1c" strokeDasharray="3 3" />
+                  <XAxis dataKey="freq" stroke="#666666" tick={{ fontSize: 10 }} />
+                  <YAxis stroke="#666666" tick={{ fontSize: 10 }} />
+                  <Tooltip contentStyle={{ backgroundColor: "#111111", borderColor: "#242424", fontSize: 12, color: "#F5F5F5" }} />
+                  <Area type="monotone" dataKey="amp" name="FFT (g)" stroke="#22C55E" fill="#22C55E" fillOpacity={0.14} isAnimationActive={false} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
-          </div>
+          </SectionCard>
         </div>
       </div>
     </div>

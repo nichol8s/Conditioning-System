@@ -10,10 +10,10 @@
 |---|---|---|
 | 1. Audit and baseline | **Completed** | Repo audited, bugs reproduced, Git baseline committed (`314b7a4`), audit docs created |
 | 2. Critical repairs & structure | **Completed** | Legacy code/models/plots preserved in `legacy/`, CSVs quarantined in `datasets/synthetic/` with manifests |
-| 3. Backend foundation | **Completed** | FastAPI `/api/v1/`, 18 SQLAlchemy tables, Alembic initial migration, structured JSON logging, health/readiness |
+| 3. Backend foundation & startup repair | **Completed** | Fixed relative SQLite URL resolution (`config.py`), expanded `/ready` component health, added `/ws` router & `/assets/demo` endpoint |
 | 4. Acquisition and signal processing | **Completed** | Sensor adapters (`Simulation`, `CsvReplay`, `Serial/ADXL345`, `MQTT`, `Camera`), 14-scenario simulator, NumPy/SciPy DSP + FFT |
-| 5. Machine learning | **Completed** | Group-split training pipeline, RF vibration classifier + IsolationForest anomaly, thermal, experimental CV, conservative RUL, multimodal fusion, SHA-256 registry |
-| 6. Frontend | **Completed** | React 18 + TypeScript + Vite + Tailwind CSS industrial command center (14 pages) |
-| 7. Intelligence | **Completed** | Alert deduplication/isolation, maintenance work orders, CSV/PDF reports, VERTEX Intelligence (Ollama + fallback) |
-| 8. Validation | **Completed** | 18/18 Pytest, 5/5 Vitest, `tsc && vite build`, 16/16 Playwright browser checks across desktop/tablet/mobile, Scenarios A–H, performance & security reviews |
-| 9. Deployment | **Completed** | Windows PowerShell scripts (`setup.ps1`, `start.ps1`, `stop.ps1`, `test.ps1`, `demo.ps1`), Dockerfiles, Compose, full docs & final report |
+| 5. Machine learning | **Completed** | Fixed `train_models.py` reactivation bug (`models_loaded=2`), group-split RF classifier + IsolationForest anomaly, thermal, experimental CV, conservative RUL, multimodal fusion |
+| 6. Frontend complete UI/UX redesign | **Completed** | Pure-black (`#000000`) website experience, horizontal grouped navigation, `Ctrl+K` Command Palette, procedural hero visual, empty-DB onboarding, offline recovery, React.lazy workspaces |
+| 7. Intelligence | **Completed** | Alert deduplication/isolation, maintenance work orders, CSV/PDF reports, VERTEX Intelligence (Ollama `qwen3:4b` + deterministic fallback) |
+| 8. Validation | **Completed** | **18/18** Pytest, `tsc -b && vite build`, **5/5** Vitest, **22/22** Playwright online checks (`0` console/page/HTTP failures, `0` overflow across 6 widths), offline recovery + restart persistence verified |
+| 9. Deployment & documentation | **Completed** | Verified `setup.ps1`, `start.ps1`, `status.ps1`, `stop.ps1`, `test.ps1`, `START_VERTEX.bat`, Dockerfiles, and complete repair/UI/browser/startup reports |

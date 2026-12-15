@@ -4,7 +4,7 @@ import { AlertTriangle, BellRing, Check, CheckCircle2 } from "lucide-react";
 import { apiFetch } from "../api/client";
 import { useAppStore } from "../stores/useAppStore";
 import type { AlertItem } from "../types";
-import { EmptyState, ErrorBanner, LoadingSpinner, StatusBadge } from "../components/UiPrimitives";
+import { EmptyState, ErrorBanner, LoadingState, PageHeader, StatusPill } from "../components/DesignSystem";
 
 export function AlertsPage() {
   const { selectedAssetId } = useAppStore();
@@ -50,34 +50,35 @@ export function AlertsPage() {
   };
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold">Alerts &amp; Incident Queue</h1>
-          <p className="text-xs text-slate-400">Deduplicated industrial alerts with cooldowns, acknowledgement, resolution notes, and provenance isolation</p>
-        </div>
-        <button type="button" onClick={triggerTest} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-vertex-border bg-vertex-panel text-xs hover:bg-slate-800">
-          <BellRing className="w-3.5 h-3.5 text-cyan-400" /> Trigger Test Alert
-        </button>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="INTELLIGENCE // INCIDENT QUEUE"
+        title="Alerts"
+        description="Deduplicated industrial alerts with cooldowns, acknowledgement, resolution notes, and strict simulation isolation."
+        actions={
+          <button type="button" onClick={triggerTest} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#242424] bg-[#111111] hover:border-[#363636] text-xs">
+            <BellRing className="w-3.5 h-3.5 text-[#00E5B0]" /> Trigger Test Alert
+          </button>
+        }
+      />
 
       {errMsg && <ErrorBanner message={errMsg} />}
-      {infoMsg && <div className="bg-cyan-500/10 border border-cyan-500/40 text-cyan-200 rounded-lg px-4 py-2 text-xs">{infoMsg}</div>}
+      {infoMsg && <div className="bg-[#00E5B0]/10 border border-[#00E5B0]/30 text-[#00E5B0] rounded-xl px-4 py-2.5 text-xs">{infoMsg}</div>}
 
       <div className="flex flex-wrap gap-2 text-xs">
-        <select aria-label="Filter severity" value={severityFilter} onChange={(e) => setSeverityFilter(e.target.value)} className="bg-vertex-panel border border-vertex-border rounded-lg px-2.5 py-1.5">
+        <select aria-label="Filter severity" value={severityFilter} onChange={(e) => setSeverityFilter(e.target.value)} className="bg-[#111111] border border-[#242424] rounded-lg px-3 py-2">
           <option value="">All Severities</option>
           <option value="critical">Critical</option>
           <option value="warning">Warning</option>
           <option value="info">Info</option>
         </select>
-        <select aria-label="Filter status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="bg-vertex-panel border border-vertex-border rounded-lg px-2.5 py-1.5">
+        <select aria-label="Filter status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="bg-[#111111] border border-[#242424] rounded-lg px-3 py-2">
           <option value="">All Statuses</option>
           <option value="open">Open</option>
           <option value="acknowledged">Acknowledged</option>
           <option value="resolved">Resolved</option>
         </select>
-        <select aria-label="Filter source" value={sourceFilter} onChange={(e) => setSourceFilter(e.target.value)} className="bg-vertex-panel border border-vertex-border rounded-lg px-2.5 py-1.5">
+        <select aria-label="Filter source" value={sourceFilter} onChange={(e) => setSourceFilter(e.target.value)} className="bg-[#111111] border border-[#242424] rounded-lg px-3 py-2">
           <option value="">All Data Sources</option>
           <option value="live">Live</option>
           <option value="simulation">Simulation</option>
@@ -86,34 +87,34 @@ export function AlertsPage() {
       </div>
 
       {isLoading ? (
-        <LoadingSpinner />
+        <LoadingState />
       ) : alerts.length === 0 ? (
-        <EmptyState title="No Matching Alerts" description="No alerts match the selected filters." />
+        <EmptyState title="No Matching Alerts" description="No alerts match the selected severity, status, or data source filters." />
       ) : (
         <div className="space-y-3">
           {alerts.map((al) => (
-            <div key={al.id} className="bg-vertex-panel border border-vertex-border rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
-              <div className="space-y-1">
+            <div key={al.id} className="bg-[#111111] border border-[#242424] rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
+              <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <AlertTriangle className={`w-4 h-4 ${al.severity === "critical" ? "text-red-400" : al.severity === "warning" ? "text-amber-400" : "text-cyan-400"}`} />
-                  <span className="font-bold text-sm text-slate-100">{al.title}</span>
-                  <StatusBadge status={al.severity} />
-                  <StatusBadge status={al.status} />
-                  <span className="px-2 py-0.5 rounded bg-vertex-surface border border-vertex-border text-slate-300">
-                    src: {al.data_source} &bull; x{al.occurrence_count}
+                  <AlertTriangle className={`w-4 h-4 ${al.severity === "critical" ? "text-[#FF4545]" : al.severity === "warning" ? "text-[#FFB547]" : "text-[#00E5B0]"}`} />
+                  <span className="font-display font-semibold text-sm text-[#F5F5F5]">{al.title}</span>
+                  <StatusPill status={al.severity} />
+                  <StatusPill status={al.status} />
+                  <span className="font-mono px-2 py-0.5 rounded bg-[#080808] border border-[#242424] text-[#888888]">
+                    src:{al.data_source} &bull; x{al.occurrence_count}
                   </span>
                 </div>
-                <div className="text-slate-300">{al.message}</div>
-                <div className="text-slate-400">
-                  Asset #{al.asset_id} &bull; Category: {al.category} &bull; First seen: {new Date(al.first_seen_at).toLocaleString()}
+                <div className="text-[#A3A3A3]">{al.message}</div>
+                <div className="font-mono text-[11px] text-[#737373]">
+                  Asset #{al.asset_id} &bull; {al.category} &bull; First seen: {new Date(al.first_seen_at).toLocaleString()}
                 </div>
-                {al.resolution_note && <div className="text-emerald-300">Resolution: {al.resolution_note}</div>}
+                {al.resolution_note && <div className="text-[#22C55E]">Resolution: {al.resolution_note}</div>}
               </div>
 
               {al.status !== "resolved" && (
                 <div className="flex flex-wrap items-center gap-2">
                   {al.status === "open" && (
-                    <button type="button" onClick={() => ackMut.mutate(al.id)} className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-600/20 border border-amber-500/40 text-amber-300 hover:bg-amber-600/30">
+                    <button type="button" onClick={() => ackMut.mutate(al.id)} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FFB547]/15 border border-[#FFB547]/35 text-[#FFB547]">
                       <Check className="w-3.5 h-3.5" /> Acknowledge
                     </button>
                   )}
@@ -121,12 +122,12 @@ export function AlertsPage() {
                     placeholder="Resolution note..."
                     value={resolveNotes[al.id] || ""}
                     onChange={(e) => setResolveNotes({ ...resolveNotes, [al.id]: e.target.value })}
-                    className="bg-vertex-surface border border-vertex-border rounded-lg px-2.5 py-1.5"
+                    className="bg-[#080808] border border-[#242424] rounded-lg px-2.5 py-1.5 text-[#F5F5F5]"
                   />
                   <button
                     type="button"
                     onClick={() => resolveMut.mutate({ id: al.id, note: resolveNotes[al.id] || "Verified and resolved by operator" })}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#22C55E] text-black font-semibold"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" /> Resolve
                   </button>

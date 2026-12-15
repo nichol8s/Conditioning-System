@@ -32,7 +32,11 @@ def health_check() -> HealthResponse:
 def readiness_check(db: Session = Depends(get_db)) -> ReadinessResponse:
     settings = get_settings()
     db_ok = check_database_ready()
-    models_loaded = db.query(ModelVersion).filter(ModelVersion.is_active.is_(True)).count() if db_ok else 0
+    active_models = db.query(ModelVersion).filter(ModelVersion.is_active.is_(True)).all() if db_ok else []
+    models_loaded = len(active_models)
+    modalities = {m.modality: {"model_id": m.model_id, "version": m.version, "status": m.status} for m in active_models}
+    sensors = db.query(Sensor).all() if db_ok else []
+    connected_sensors = sum(1 for s in sensors if s.connection_status in ("connected", "simulated"))
 
     ollama_ok = False
     if settings.ollama_enabled:
@@ -47,7 +51,25 @@ def readiness_check(db: Session = Depends(get_db)) -> ReadinessResponse:
         database=db_ok,
         models_loaded=models_loaded,
         ollama_available=ollama_ok,
-        details={"environment": settings.env, "active_sessions": len(acquisition_manager.list_active())},
+        details={
+            "environment": settings.env,
+            "backend_available": True,
+            "database_available": db_ok,
+            "simulation_available": True,
+            "assistant_available": ollama_ok,
+            "assistant_fallback_available": True,
+            "active_sessions": len(acquisition_manager.list_active()),
+            "connected_sensors": connected_sensors,
+            "total_sensors": len(sensors),
+            "modalities": {
+                "vibration": modalities.get("vibration", {"status": "unavailable"}),
+                "anomaly": modalities.get("anomaly", {"status": "unavailable"}),
+                "vision_corrosion_heuristic": {"status": "experimental"},
+                "vision_supervised_cnn": {"status": "unavailable"},
+                "thermal": {"status": "available_rule_and_statistical"},
+                "rul": {"status": "conditional_min_8_degrading_points"},
+            },
+        },
     )
 
 

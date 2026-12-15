@@ -354,7 +354,15 @@ def run_bootstrap_training() -> dict[str, Any]:
         # Deactivate prior models for clean bootstrap
         db.query(ModelVersion).filter(ModelVersion.modality.in_(["vibration", "anomaly"])).update({"is_active": False})
 
-        if not db.query(ModelVersion).filter(ModelVersion.model_id == "vertex-vib-clf", ModelVersion.version == "2.0.0").first():
+        vib_existing = db.query(ModelVersion).filter(ModelVersion.model_id == "vertex-vib-clf", ModelVersion.version == "2.0.0").first()
+        if vib_existing:
+            vib_existing.algorithm = vib_bundle["algorithm"]
+            vib_existing.metrics_json = vib_bundle["metrics"]
+            vib_existing.artifact_path = vib_rel
+            vib_existing.artifact_checksum = vib_sha
+            vib_existing.status = "active"
+            vib_existing.is_active = True
+        else:
             db.add(
                 ModelVersion(
                     model_id="vertex-vib-clf",
@@ -376,7 +384,14 @@ def run_bootstrap_training() -> dict[str, Any]:
                 )
             )
 
-        if not db.query(ModelVersion).filter(ModelVersion.model_id == "vertex-anom-iforest", ModelVersion.version == "2.0.0").first():
+        anom_existing = db.query(ModelVersion).filter(ModelVersion.model_id == "vertex-anom-iforest", ModelVersion.version == "2.0.0").first()
+        if anom_existing:
+            anom_existing.metrics_json = anom_bundle["metrics"]
+            anom_existing.artifact_path = anom_rel
+            anom_existing.artifact_checksum = anom_sha
+            anom_existing.status = "active"
+            anom_existing.is_active = True
+        else:
             db.add(
                 ModelVersion(
                     model_id="vertex-anom-iforest",

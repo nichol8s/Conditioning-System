@@ -51,6 +51,64 @@ def create_asset(
     return asset
 
 
+@router.post("/assets/demo", response_model=AssetOut, status_code=201)
+def create_demo_asset(
+    actor: dict = Depends(get_current_actor),
+    db: Session = Depends(get_db),
+) -> Asset:
+    """Optional user-triggered simulated demonstration asset creation (never auto-creates fake history)."""
+    existing = db.query(Asset).filter(Asset.asset_code == "DEMO-SPINDLE-01").first()
+    if existing:
+        existing.is_archived = False
+        existing.status = "idle"
+        db.commit()
+        db.refresh(existing)
+        return existing
+
+    asset = Asset(
+        asset_code="DEMO-SPINDLE-01",
+        name="[SIMULATED DEMO] CNC Spindle Unit 01",
+        asset_type="CNC Vertical Mill",
+        manufacturer="Simulated Reference",
+        model_number="VX-SIM-200",
+        location="Simulation Lab",
+        nominal_rpm=1800.0,
+        warn_temp_c=60.0,
+        max_temp_c=78.0,
+        warn_vib_rms_g=1.1,
+        max_vib_rms_g=2.2,
+        baseline_temp_c=32.0,
+        notes="Optional simulated demonstration asset created by operator onboarding.",
+    )
+    db.add(asset)
+    db.flush()
+    db.add(
+        Sensor(
+            asset_id=asset.id,
+            sensor_code="DEMO-SIM-ACCEL-01",
+            name="[SIMULATED] Triaxial Accelerometer + Thermal",
+            sensor_type="multimodal",
+            protocol="simulation",
+            sampling_rate_hz=1000.0,
+            unit="g",
+            connection_status="disconnected",
+            data_quality="unavailable",
+        )
+    )
+    db.add(
+        AuditLog(
+            actor=actor["sub"],
+            action="asset.demo_created",
+            resource_type="asset",
+            resource_id=str(asset.id),
+            details_json={"asset_code": asset.asset_code},
+        )
+    )
+    db.commit()
+    db.refresh(asset)
+    return asset
+
+
 @router.get("/assets/{asset_id}")
 def get_asset_detail(asset_id: int, db: Session = Depends(get_db)) -> dict[str, Any]:
     asset = db.query(Asset).filter(Asset.id == asset_id).first()

@@ -1,21 +1,25 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AppLayout } from "./layouts/AppLayout";
-import { CommandCenterPage } from "./pages/CommandCenterPage";
-import { AssetsPage } from "./pages/AssetsPage";
-import { LiveMonitoringPage } from "./pages/LiveMonitoringPage";
-import { SignalAnalyticsPage } from "./pages/SignalAnalyticsPage";
-import { VisionInspectionPage } from "./pages/VisionInspectionPage";
-import { ThermalAnalysisPage } from "./pages/ThermalAnalysisPage";
-import { PredictiveMaintenancePage } from "./pages/PredictiveMaintenancePage";
-import { SimulationLabPage } from "./pages/SimulationLabPage";
-import { DatasetReplayPage } from "./pages/DatasetReplayPage";
-import { ModelManagementPage } from "./pages/ModelManagementPage";
-import { AlertsPage } from "./pages/AlertsPage";
-import { ReportsPage } from "./pages/ReportsPage";
-import { AssistantPage } from "./pages/AssistantPage";
-import { SettingsPage } from "./pages/SettingsPage";
+import { LoadingState } from "./components/DesignSystem";
+
+// Route-level code splitting for optimal laptop performance
+const HomePage = lazy(() => import("./pages/HomePage").then((m) => ({ default: m.HomePage })));
+const AssetsPage = lazy(() => import("./pages/AssetsPage").then((m) => ({ default: m.AssetsPage })));
+const LiveMonitoringPage = lazy(() => import("./pages/LiveMonitoringPage").then((m) => ({ default: m.LiveMonitoringPage })));
+const SignalAnalyticsPage = lazy(() => import("./pages/SignalAnalyticsPage").then((m) => ({ default: m.SignalAnalyticsPage })));
+const VisionInspectionPage = lazy(() => import("./pages/VisionInspectionPage").then((m) => ({ default: m.VisionInspectionPage })));
+const ThermalAnalysisPage = lazy(() => import("./pages/ThermalAnalysisPage").then((m) => ({ default: m.ThermalAnalysisPage })));
+const PredictiveMaintenancePage = lazy(() => import("./pages/PredictiveMaintenancePage").then((m) => ({ default: m.PredictiveMaintenancePage })));
+const SimulationLabPage = lazy(() => import("./pages/SimulationLabPage").then((m) => ({ default: m.SimulationLabPage })));
+const DatasetReplayPage = lazy(() => import("./pages/DatasetReplayPage").then((m) => ({ default: m.DatasetReplayPage })));
+const ModelManagementPage = lazy(() => import("./pages/ModelManagementPage").then((m) => ({ default: m.ModelManagementPage })));
+const AlertsPage = lazy(() => import("./pages/AlertsPage").then((m) => ({ default: m.AlertsPage })));
+const ReportsPage = lazy(() => import("./pages/ReportsPage").then((m) => ({ default: m.ReportsPage })));
+const AssistantPage = lazy(() => import("./pages/AssistantPage").then((m) => ({ default: m.AssistantPage })));
+const SettingsPage = lazy(() => import("./pages/SettingsPage").then((m) => ({ default: m.SettingsPage })));
+const DocumentationPage = lazy(() => import("./pages/DocumentationPage").then((m) => ({ default: m.DocumentationPage })));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -28,25 +32,29 @@ const queryClient = new QueryClient({
 
 export function AppRoutes() {
   return (
-    <Routes>
-      <Route path="/" element={<AppLayout />}>
-        <Route index element={<CommandCenterPage />} />
-        <Route path="assets" element={<AssetsPage />} />
-        <Route path="monitoring" element={<LiveMonitoringPage />} />
-        <Route path="analytics" element={<SignalAnalyticsPage />} />
-        <Route path="vision" element={<VisionInspectionPage />} />
-        <Route path="thermal" element={<ThermalAnalysisPage />} />
-        <Route path="maintenance" element={<PredictiveMaintenancePage />} />
-        <Route path="simulation" element={<SimulationLabPage />} />
-        <Route path="replay" element={<DatasetReplayPage />} />
-        <Route path="models" element={<ModelManagementPage />} />
-        <Route path="alerts" element={<AlertsPage />} />
-        <Route path="reports" element={<ReportsPage />} />
-        <Route path="assistant" element={<AssistantPage />} />
-        <Route path="settings" element={<SettingsPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Route>
-    </Routes>
+    <Suspense fallback={<LoadingState label="Loading workspace..." />}>
+      <Routes>
+        <Route path="/" element={<AppLayout />}>
+          <Route index element={<HomePage />} />
+          <Route path="assets" element={<AssetsPage />} />
+          <Route path="assets/:assetId" element={<AssetsPage />} />
+          <Route path="monitoring" element={<LiveMonitoringPage />} />
+          <Route path="analytics" element={<SignalAnalyticsPage />} />
+          <Route path="vision" element={<VisionInspectionPage />} />
+          <Route path="thermal" element={<ThermalAnalysisPage />} />
+          <Route path="maintenance" element={<PredictiveMaintenancePage />} />
+          <Route path="simulation" element={<SimulationLabPage />} />
+          <Route path="replay" element={<DatasetReplayPage />} />
+          <Route path="models" element={<ModelManagementPage />} />
+          <Route path="alerts" element={<AlertsPage />} />
+          <Route path="reports" element={<ReportsPage />} />
+          <Route path="assistant" element={<AssistantPage />} />
+          <Route path="docs" element={<DocumentationPage />} />
+          <Route path="settings" element={<SettingsPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </Suspense>
   );
 }
 

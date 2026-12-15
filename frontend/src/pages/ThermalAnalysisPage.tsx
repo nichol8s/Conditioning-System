@@ -6,7 +6,7 @@ import { apiFetch } from "../api/client";
 import { useAssetTelemetry } from "../hooks/useAssetTelemetry";
 import { useAppStore } from "../stores/useAppStore";
 import type { Asset } from "../types";
-import { EmptyState, ErrorBanner, MetricCard, StatusBadge } from "../components/UiPrimitives";
+import { DataReadout, EmptyState, ErrorBanner, PageHeader, SectionCard, StatusPill } from "../components/DesignSystem";
 
 export function ThermalAnalysisPage() {
   const { selectedAssetId, operatingMode, tempUnit } = useAppStore();
@@ -29,7 +29,7 @@ export function ThermalAnalysisPage() {
   });
 
   const formatTemp = (c: number | null | undefined) => {
-    if (c === null || c === undefined) return "Unavailable";
+    if (c === null || c === undefined) return "—";
     return tempUnit === "F" ? `${((c * 9) / 5 + 32).toFixed(1)} °F` : `${c.toFixed(1)} °C`;
   };
 
@@ -66,75 +66,69 @@ export function ThermalAnalysisPage() {
     }));
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold">Thermal Analysis</h1>
-          <p className="text-xs text-slate-400">Asset-specific temperature thresholds, baseline deviation, rate-of-change, and statistical anomaly detection</p>
-        </div>
-        <StatusBadge status={liveTherm?.rule_status || (probeResult?.rule_status as string) || "unknown"} />
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="MONITOR // THERMAL TELEMETRY"
+        title="Thermal Analysis"
+        description="Asset-specific temperature thresholds, baseline deviation, rate-of-change, and rolling z-score anomaly indicators."
+        actions={<StatusPill status={liveTherm?.rule_status || (probeResult?.rule_status as string) || "unknown"} />}
+      />
 
       {errMsg && <ErrorBanner message={errMsg} />}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <MetricCard title="Current Temperature" value={formatTemp(liveTherm?.current_temp_c ?? (probeResult?.current_temp_c as number | undefined))} subtitle={`Baseline: ${formatTemp(asset?.baseline_temp_c)}`} icon={<Thermometer className="w-4 h-4 text-cyan-400" />} />
-        <MetricCard title="Asset Limits (Warn / Max)" value={`${formatTemp(asset?.warn_temp_c)} / ${formatTemp(asset?.max_temp_c)}`} subtitle="Configured per machine" />
-        <MetricCard title="Rate of Change" value={liveTherm ? `${liveTherm.rate_of_change_c_per_min} °C/min` : probeResult ? `${String(probeResult.rate_of_change_c_per_min)} °C/min` : "N/A"} />
-        <MetricCard
-          title="Statistical Anomaly"
-          value={
-            liveTherm
-              ? liveTherm.statistical_anomaly.is_anomalous
-                ? `Anomalous (z=${liveTherm.statistical_anomaly.z_score})`
-                : `Normal (z=${liveTherm.statistical_anomaly.z_score})`
-              : "Awaiting stream"
-          }
-        />
+        <DataReadout title="Current Temperature" value={formatTemp(liveTherm?.current_temp_c ?? (probeResult?.current_temp_c as number | undefined))} subtitle={`Baseline: ${formatTemp(asset?.baseline_temp_c)}`} icon={<Thermometer className="w-4 h-4 text-[#00E5B0]" />} />
+        <DataReadout title="Warn / Max Limits" value={`${formatTemp(asset?.warn_temp_c)} / ${formatTemp(asset?.max_temp_c)}`} subtitle="Machine configured" />
+        <DataReadout title="Rate of Change" value={liveTherm ? `${liveTherm.rate_of_change_c_per_min}` : probeResult ? `${String(probeResult.rate_of_change_c_per_min)}` : "—"} unit="°C/min" />
+        <DataReadout title="Statistical Anomaly" value={liveTherm ? (liveTherm.statistical_anomaly.is_anomalous ? `Outlier (z=${liveTherm.statistical_anomaly.z_score})` : `Normal (z=${liveTherm.statistical_anomaly.z_score})`) : "Awaiting"} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 bg-vertex-panel border border-vertex-border rounded-xl p-4">
-          <h2 className="text-sm font-semibold mb-2">Temperature History ({operatingMode})</h2>
-          {chartData.length === 0 ? (
-            <EmptyState title="No Thermal Readings" description="Start a simulation, replay, or live sensor session to view temperature trends." />
-          ) : (
-            <div className="h-72">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                  <XAxis dataKey="time" stroke="#64748b" tick={{ fontSize: 10 }} />
-                  <YAxis stroke="#64748b" tick={{ fontSize: 11 }} />
-                  <Tooltip contentStyle={{ backgroundColor: "#0f172a", borderColor: "#334155", fontSize: 12 }} />
-                  {asset && <ReferenceLine y={tempUnit === "F" ? (asset.warn_temp_c * 9) / 5 + 32 : asset.warn_temp_c} stroke="#f59e0b" strokeDasharray="4 4" label="Warn" />}
-                  {asset && <ReferenceLine y={tempUnit === "F" ? (asset.max_temp_c * 9) / 5 + 32 : asset.max_temp_c} stroke="#ef4444" strokeDasharray="4 4" label="Max" />}
-                  <Line type="monotone" dataKey="temp" name={`Temp (°${tempUnit})`} stroke="#f43f5e" dot={false} />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          )}
+        <div className="lg:col-span-2">
+          <SectionCard title={`Temperature History (${operatingMode})`}>
+            {chartData.length === 0 ? (
+              <EmptyState title="No Thermal Readings" description="Start a simulation, replay, or live sensor session to observe temperature curves." />
+            ) : (
+              <div className="h-72">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={chartData}>
+                    <CartesianGrid stroke="#1c1c1c" strokeDasharray="3 3" />
+                    <XAxis dataKey="time" stroke="#666666" tick={{ fontSize: 10 }} />
+                    <YAxis stroke="#666666" tick={{ fontSize: 11 }} />
+                    <Tooltip contentStyle={{ backgroundColor: "#111111", borderColor: "#242424", fontSize: 12, color: "#F5F5F5" }} />
+                    {asset && <ReferenceLine y={tempUnit === "F" ? (asset.warn_temp_c * 9) / 5 + 32 : asset.warn_temp_c} stroke="#FFB547" strokeDasharray="4 4" label="Warn" />}
+                    {asset && <ReferenceLine y={tempUnit === "F" ? (asset.max_temp_c * 9) / 5 + 32 : asset.max_temp_c} stroke="#FF4545" strokeDasharray="4 4" label="Max" />}
+                    <Line type="monotone" dataKey="temp" name={`Temp (°${tempUnit})`} stroke="#FF4545" dot={false} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </SectionCard>
         </div>
 
-        <div className="bg-vertex-panel border border-vertex-border rounded-xl p-4 space-y-3 text-xs">
-          <h2 className="text-sm font-semibold">Evaluate Temperature Against Asset Limits</h2>
-          <label className="block space-y-1">
-            <span className="text-slate-400">Test Temperature: {probeTemp} °C ({((probeTemp * 9) / 5 + 32).toFixed(1)} °F)</span>
-            <input type="range" min={10} max={130} value={probeTemp} onChange={(e) => setProbeTemp(Number(e.target.value))} className="w-full" />
-          </label>
-          <button type="button" onClick={evaluateManual} className="w-full py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-semibold">
-            Analyze Thermal State
-          </button>
-          {probeResult && (
-            <div className="bg-vertex-surface p-3 rounded-lg border border-vertex-border space-y-1.5">
-              <div className="flex justify-between">
-                <span>Rule Status:</span>
-                <StatusBadge status={String(probeResult.rule_status)} />
+        <SectionCard title="Threshold Evaluation" subtitle="Test temperature against asset limits">
+          <div className="space-y-4 text-xs">
+            <label className="block space-y-2">
+              <span className="text-[#888888]">
+                Test Temperature: <strong className="font-mono text-[#F5F5F5]">{probeTemp} °C</strong> ({((probeTemp * 9) / 5 + 32).toFixed(1)} °F)
+              </span>
+              <input type="range" min={10} max={130} value={probeTemp} onChange={(e) => setProbeTemp(Number(e.target.value))} className="w-full accent-[#00E5B0]" />
+            </label>
+            <button type="button" onClick={evaluateManual} className="w-full py-2.5 rounded-xl bg-[#00E5B0] hover:bg-[#00cca0] text-black font-semibold">
+              Analyze Thermal State
+            </button>
+            {probeResult && (
+              <div className="bg-[#080808] p-3.5 rounded-xl border border-[#242424] space-y-2">
+                <div className="flex justify-between items-center">
+                  <span className="text-[#888888]">Rule Status:</span>
+                  <StatusPill status={String(probeResult.rule_status)} />
+                </div>
+                <div>Deviation from Baseline: <strong className="font-mono">{String(probeResult.deviation_from_baseline_c)} °C</strong></div>
+                <div className="text-[#737373]">{String(probeResult.limitations)}</div>
               </div>
-              <div>Deviation from Baseline: <strong>{String(probeResult.deviation_from_baseline_c)} °C</strong></div>
-              <div className="text-slate-400">{String(probeResult.limitations)}</div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        </SectionCard>
       </div>
     </div>
   );

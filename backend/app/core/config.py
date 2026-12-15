@@ -1,7 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 from typing import List
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT_DIR = Path(__file__).resolve().parents[3]
@@ -40,6 +40,19 @@ class Settings(BaseSettings):
     database_url: str = f"sqlite:///{(BACKEND_DIR / 'vertex.db').as_posix()}"
     raw_retention_hours: int = 24
     max_upload_mb: int = 25
+
+    @field_validator("database_url")
+    @classmethod
+    def resolve_relative_sqlite_url(cls, v: str) -> str:
+        if v.startswith("sqlite:///./") or v.startswith("sqlite:///../"):
+            rel = v[len("sqlite:///"):]
+            # Anchor relative paths like ./backend/vertex.db against ROOT_DIR so working directory doesn't break startup
+            candidate = (ROOT_DIR / rel).resolve()
+            if not candidate.parent.exists() and rel.startswith("./"):
+                candidate = (BACKEND_DIR / rel[2:]).resolve()
+            candidate.parent.mkdir(parents=True, exist_ok=True)
+            return f"sqlite:///{candidate.as_posix()}"
+        return v
 
     # Paths
     datasets_dir: Path = ROOT_DIR / "datasets"

@@ -5,7 +5,7 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YA
 import { apiFetch } from "../api/client";
 import { useAssetTelemetry } from "../hooks/useAssetTelemetry";
 import { useAppStore } from "../stores/useAppStore";
-import { EmptyState, ErrorBanner, StatusBadge } from "../components/UiPrimitives";
+import { EmptyState, ErrorBanner, PageHeader, SectionCard, StatusPill } from "../components/DesignSystem";
 
 export function DatasetReplayPage() {
   const { selectedAssetId, setOperatingMode } = useAppStore();
@@ -94,34 +94,35 @@ export function DatasetReplayPage() {
   const waveform = telemetry.snapshot?.waveform || [];
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-xl font-bold">Dataset &amp; Historical Replay</h1>
-        <p className="text-xs text-slate-400">Upload CSV datasets, validate schemas, map signal columns, and replay historical runs with explicit provenance</p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="RESOURCES // DATA PROVENANCE"
+        title="Dataset &amp; Historical Replay"
+        description="Upload CSV datasets, validate schemas, map telemetry axes, and stream historical runs with isolated replay provenance."
+      />
 
       {errMsg && <ErrorBanner message={errMsg} />}
-      {statusMsg && <div className="bg-cyan-500/10 border border-cyan-500/40 text-cyan-200 rounded-lg px-4 py-2 text-xs">{statusMsg}</div>}
+      {statusMsg && <div className="bg-[#00E5B0]/10 border border-[#00E5B0]/30 text-[#00E5B0] rounded-xl px-4 py-2.5 text-xs">{statusMsg}</div>}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="bg-vertex-panel border border-vertex-border rounded-xl p-4 space-y-3 text-xs">
-          <label className="block border-2 border-dashed border-vertex-border hover:border-cyan-500/60 rounded-xl p-5 text-center cursor-pointer bg-vertex-surface/40">
-            <UploadCloud className="w-7 h-7 text-cyan-400 mx-auto mb-1.5" />
-            <div className="font-semibold">Upload CSV Dataset</div>
-            <div className="text-slate-400 mt-0.5">Schema validated before replay</div>
+        <SectionCard title="Upload &amp; Column Mapping" className="space-y-3 text-xs">
+          <label className="block border border-dashed border-[#363636] hover:border-[#00E5B0]/60 rounded-xl p-6 text-center cursor-pointer bg-[#080808]">
+            <UploadCloud className="w-7 h-7 text-[#00E5B0] mx-auto mb-1.5" />
+            <div className="font-semibold text-[#F5F5F5]">Upload CSV Dataset</div>
+            <div className="text-[#737373] mt-0.5">Schema &amp; numeric columns validated</div>
             <input type="file" accept=".csv" className="hidden" onChange={(e) => handleUpload(e.target.files?.[0] || null)} />
           </label>
 
           {cols.length > 0 && (
-            <div className="space-y-2 pt-2 border-t border-vertex-border">
-              <div className="font-semibold text-slate-200">Column Mapping ({datasetName})</div>
+            <div className="space-y-2.5 pt-3 border-t border-[#242424]">
+              <div className="font-semibold text-[#F5F5F5]">Mapping ({datasetName})</div>
               {(["timestamp", "x", "y", "z", "temperature_c"] as const).map((field) => (
                 <label key={field} className="flex items-center justify-between gap-2">
-                  <span className="text-slate-400">{field}:</span>
+                  <span className="text-[#888888]">{field}:</span>
                   <select
                     value={colMap[field]}
                     onChange={(e) => setColMap({ ...colMap, [field]: e.target.value })}
-                    className="w-40 bg-vertex-surface border border-vertex-border rounded px-2 py-1"
+                    className="w-40 bg-[#080808] border border-[#242424] rounded-lg px-2 py-1 text-[#F5F5F5]"
                   >
                     <option value="">(none)</option>
                     {cols.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -130,56 +131,54 @@ export function DatasetReplayPage() {
               ))}
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <label className="space-y-1">
-                  <span className="text-slate-400">Rate (Hz)</span>
-                  <input type="number" value={samplingRate} onChange={(e) => setSamplingRate(Number(e.target.value))} className="w-full bg-vertex-surface border border-vertex-border rounded px-2 py-1" />
+                  <span className="text-[#888888]">Rate (Hz)</span>
+                  <input type="number" value={samplingRate} onChange={(e) => setSamplingRate(Number(e.target.value))} className="w-full bg-[#080808] border border-[#242424] rounded-lg px-2 py-1.5 font-mono" />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-slate-400">Speed (x)</span>
-                  <input type="number" step={0.5} min={0.5} max={10} value={playbackSpeed} onChange={(e) => setPlaybackSpeed(Number(e.target.value))} className="w-full bg-vertex-surface border border-vertex-border rounded px-2 py-1" />
+                  <span className="text-[#888888]">Speed (x)</span>
+                  <input type="number" step={0.5} min={0.5} max={10} value={playbackSpeed} onChange={(e) => setPlaybackSpeed(Number(e.target.value))} className="w-full bg-[#080808] border border-[#242424] rounded-lg px-2 py-1.5 font-mono" />
                 </label>
               </div>
               <div className="flex gap-2 pt-2">
-                <button type="button" onClick={startReplay} className="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded bg-cyan-600 hover:bg-cyan-500 text-white font-semibold">
+                <button type="button" onClick={startReplay} className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#00E5B0] hover:bg-[#00cca0] text-black font-semibold">
                   <Play className="w-3.5 h-3.5" /> Start Replay
                 </button>
-                <button type="button" onClick={stopReplay} className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-white">
+                <button type="button" onClick={stopReplay} className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-[#161616] border border-[#242424] text-[#F5F5F5]">
                   <Square className="w-3.5 h-3.5" /> Stop
                 </button>
               </div>
             </div>
           )}
-        </div>
+        </SectionCard>
 
         <div className="lg:col-span-2 space-y-4">
-          <div className="bg-vertex-panel border border-vertex-border rounded-xl p-4">
-            <h2 className="text-sm font-semibold mb-2">Replay Telemetry Stream</h2>
+          <SectionCard title="Replay Telemetry Stream">
             {waveform.length === 0 ? (
-              <EmptyState title="No Active Replay" description="Upload a CSV file and click 'Start Replay' to stream historical measurements." />
+              <EmptyState title="No Active Replay" description="Upload a CSV file and click 'Start Replay' to stream historical records." />
             ) : (
               <div className="h-56">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={waveform}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                    <XAxis dataKey="seq" stroke="#64748b" tick={{ fontSize: 10 }} />
-                    <YAxis stroke="#64748b" tick={{ fontSize: 10 }} />
-                    <Tooltip contentStyle={{ backgroundColor: "#0f172a", borderColor: "#334155", fontSize: 12 }} />
-                    <Line type="monotone" dataKey="x" name="X" stroke="#06b6d4" dot={false} isAnimationActive={false} />
-                    <Line type="monotone" dataKey="temp_c" name="Temp (°C)" stroke="#f43f5e" dot={false} isAnimationActive={false} />
+                    <CartesianGrid stroke="#1c1c1c" strokeDasharray="3 3" />
+                    <XAxis dataKey="seq" stroke="#666666" tick={{ fontSize: 10 }} />
+                    <YAxis stroke="#666666" tick={{ fontSize: 10 }} />
+                    <Tooltip contentStyle={{ backgroundColor: "#111111", borderColor: "#242424", fontSize: 12, color: "#F5F5F5" }} />
+                    <Line type="monotone" dataKey="x" name="X" stroke="#00E5B0" dot={false} isAnimationActive={false} />
+                    <Line type="monotone" dataKey="temp_c" name="Temp (°C)" stroke="#FF4545" dot={false} isAnimationActive={false} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
             )}
-          </div>
+          </SectionCard>
 
           {previewRows.length > 0 && (
-            <div className="bg-vertex-panel border border-vertex-border rounded-xl p-4">
-              <h3 className="text-sm font-semibold mb-2">Uploaded CSV Preview (First 15 Rows)</h3>
+            <SectionCard title="Uploaded CSV Preview (First 15 Rows)">
               <div className="overflow-x-auto max-h-56">
                 <table className="w-full text-xs text-left">
-                  <thead className="text-slate-400 border-b border-vertex-border">
+                  <thead className="text-[#888888] border-b border-[#242424]">
                     <tr>{cols.map((c) => <th key={c} className="py-1.5 pr-3">{c}</th>)}</tr>
                   </thead>
-                  <tbody className="divide-y divide-vertex-border">
+                  <tbody className="divide-y divide-[#242424]">
                     {previewRows.map((row, idx) => (
                       <tr key={idx}>
                         {cols.map((c) => <td key={c} className="py-1 pr-3 font-mono">{String(row[c] ?? "")}</td>)}
@@ -188,23 +187,22 @@ export function DatasetReplayPage() {
                   </tbody>
                 </table>
               </div>
-            </div>
+            </SectionCard>
           )}
 
-          <div className="bg-vertex-panel border border-vertex-border rounded-xl p-4">
-            <h3 className="text-sm font-semibold mb-2">Registered Dataset Manifests ({datasets.length})</h3>
+          <SectionCard title={`Registered Dataset Manifests (${datasets.length})`}>
             <div className="space-y-2 text-xs">
               {datasets.map((d) => (
-                <div key={String(d.id)} className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded bg-vertex-surface border border-vertex-border">
+                <div key={String(d.id)} className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[#080808] border border-[#242424]">
                   <div>
-                    <div className="font-semibold">{String(d.name)} ({String(d.version)})</div>
-                    <div className="text-slate-400">{String(d.record_count)} rows &bull; {String(d.source)}</div>
+                    <div className="font-semibold text-[#F5F5F5]">{String(d.name)} ({String(d.version)})</div>
+                    <div className="text-[#737373]">{String(d.record_count)} rows &bull; {String(d.source)}</div>
                   </div>
-                  <StatusBadge status={String(d.classification)} />
+                  <StatusPill status={String(d.classification)} />
                 </div>
               ))}
             </div>
-          </div>
+          </SectionCard>
         </div>
       </div>
     </div>

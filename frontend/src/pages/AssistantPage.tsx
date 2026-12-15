@@ -1,40 +1,65 @@
-import React, { useState } from "react";
-import { Bot, Send } from "lucide-react";
+import React, { useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Bot, Check, Copy, Send, Square, Trash2 } from "lucide-react";
 import { apiFetch } from "../api/client";
+import { useBackendStatus } from "../hooks/useBackendStatus";
 import { useAppStore } from "../stores/useAppStore";
-import { ErrorBanner, StatusBadge } from "../components/UiPrimitives";
+import type { Asset } from "../types";
+import { ErrorBanner, PageHeader, StatusPill } from "../components/DesignSystem";
 
 interface ChatMessage {
   role: "user" | "assistant";
   text: string;
   provider?: string;
   model?: string | null;
+  refs?: string[];
 }
 
+const SUGGESTED_QUESTIONS = [
+  "Why is this machine showing abnormal vibration?",
+  "Explain the latest FFT analysis.",
+  "Summarise recent maintenance activity.",
+  "What caused the latest warning?",
+  "Compare current and historical machine conditions.",
+];
+
 export function AssistantPage() {
-  const { selectedAssetId, operatingMode } = useAppStore();
+  const { selectedAssetId, setSelectedAssetId, operatingMode } = useAppStore();
+  const backend = useBackendStatus();
   const [question, setQuestion] = useState("");
   const [useLlm, setUseLlm] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const [errMsg, setErrMsg] = useState<string | null>(null);
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      role: "assistant",
-      text: "Hello, I am VERTEX Intelligence (read-only maintenance assistant). Ask about an asset's latest vibration, thermal, health assessment, alerts, or maintenance records.",
-      provider: "system",
-    },
-  ]);
+  const abortRef = useRef<AbortController | null>(null);
+
+  const initialMsg: ChatMessage = {
+    role: "assistant",
+    text: "VERTEX Intelligence ready. Select an asset context and ask about vibration telemetry, FFT harmonics, thermal trends, open alerts, or maintenance history. Every response is grounded strictly in persisted system records.",
+    provider: "system",
+  };
+  const [messages, setMessages] = useState<ChatMessage[]>([initialMsg]);
+
+  const { data: assets = [] } = useQuery({
+    queryKey: ["assets"],
+    queryFn: () => apiFetch<Asset[]>("/assets"),
+    enabled: backend.isOnline,
+  });
 
   const ask = async (qText?: string) => {
     const q = (qText ?? question).trim();
-    if (!q) return;
+    if (!q || loading) return;
     setErrMsg(null);
     setMessages((prev) => [...prev, { role: "user", text: q }]);
     if (!qText) setQuestion("");
     setLoading(true);
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     try {
-      const res = await apiFetch<{ provider: string; model: string | null; answer: string }>("/assistant/query", {
+      const res = await apiFetch<{ provider: string; model: string | null; answer: string; doc_references?: string[] }>("/assistant/query", {
         method: "POST",
+        signal: controller.signal,
         body: JSON.stringify({
           question: q,
           asset_id: selectedAssetId,
@@ -42,74 +67,170 @@ export function AssistantPage() {
           use_llm: useLlm,
         }),
       });
-      setMessages((prev) => [...prev, { role: "assistant", text: res.answer, provider: res.provider, model: res.model }]);
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", text: res.answer, provider: res.provider, model: res.model, refs: res.doc_references },
+      ]);
     } catch (e) {
-      setErrMsg((e as Error).message);
+      if ((e as Error).message.includes("timed out") || (e as Error).name === "AbortError") {
+        setErrMsg("Request cancelled or timed out.");
+      } else {
+        setErrMsg((e as Error).message);
+      }
     } finally {
+      abortRef.current = null;
       setLoading(false);
     }
   };
 
+  const copyText = async (idx: number, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedIdx(idx);
+      setTimeout(() => setCopiedIdx(null), 1500);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  const ollamaOnline = Boolean(backend.readiness?.ollama_available);
+
   return (
-    <div className="space-y-4 max-w-4xl">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="text-xl font-bold flex items-center gap-2"><Bot className="w-5 h-5 text-cyan-400" /> VERTEX Intelligence</h1>
-          <p className="text-xs text-slate-400">Read-only maintenance assistant grounded in database records with deterministic non-LLM fallback</p>
-        </div>
-        <label className="flex items-center gap-2 text-xs text-slate-300 bg-vertex-panel border border-vertex-border rounded-lg px-3 py-1.5">
-          <input type="checkbox" checked={useLlm} onChange={(e) => setUseLlm(e.target.checked)} />
-          <span>Use Local Ollama LLM (falls back automatically if offline)</span>
-        </label>
-      </div>
+    <div className="space-y-6 max-w-4xl mx-auto">
+      <PageHeader
+        eyebrow="INTELLIGENCE // READ-ONLY REASONING"
+        title="VERTEX Intelligence"
+        description="Conversational maintenance diagnostics grounded in real database records, with automatic deterministic summary fallback when Ollama is unavailable."
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusPill
+              status={ollamaOnline ? "accent" : "experimental"}
+              label={ollamaOnline ? "Ollama: qwen3:4b Ready" : "Ollama Offline (Fallback Active)"}
+            />
+            <button
+              type="button"
+              onClick={() => setMessages([initialMsg])}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#111111] border border-[#242424] hover:border-[#363636] text-xs text-[#A3A3A3]"
+            >
+              <Trash2 className="w-3.5 h-3.5" /> Clear
+            </button>
+          </div>
+        }
+      />
 
       {errMsg && <ErrorBanner message={errMsg} />}
 
-      <div className="flex flex-wrap gap-2 text-xs">
-        {[
-          "What is the current health and vibration condition of the selected asset?",
-          "Summarize open alerts and maintenance work orders.",
-          "Are any sensors disconnected or missing data?",
-        ].map((chip) => (
-          <button
-            key={chip}
-            type="button"
-            onClick={() => ask(chip)}
-            className="px-3 py-1.5 rounded-full bg-vertex-panel border border-vertex-border hover:border-cyan-500/50 text-slate-300"
+      {/* Context Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#111111] border border-[#242424] rounded-xl px-4 py-3 text-xs">
+        <div className="flex items-center gap-2">
+          <span className="text-[#888888]">Asset Context:</span>
+          <select
+            aria-label="Assistant Asset Context"
+            value={selectedAssetId ?? ""}
+            onChange={(e) => setSelectedAssetId(e.target.value ? Number(e.target.value) : null)}
+            className="bg-[#080808] border border-[#242424] rounded-lg px-2.5 py-1 text-[#F5F5F5]"
           >
-            {chip}
+            {assets.length === 0 ? <option value="">No Assets</option> : assets.map((a) => <option key={a.id} value={a.id}>{a.asset_code} — {a.name}</option>)}
+          </select>
+        </div>
+
+        <label className="flex items-center gap-2 text-[#A3A3A3] cursor-pointer">
+          <input type="checkbox" checked={useLlm} onChange={(e) => setUseLlm(e.target.checked)} className="accent-[#00E5B0]" />
+          <span>Use local Ollama LLM (auto-fallback if offline)</span>
+        </label>
+      </div>
+
+      {/* Suggested Questions */}
+      <div className="flex flex-wrap gap-2">
+        {SUGGESTED_QUESTIONS.map((q) => (
+          <button
+            key={q}
+            type="button"
+            onClick={() => ask(q)}
+            className="px-3 py-1.5 rounded-full bg-[#111111] border border-[#242424] hover:border-[#00E5B0]/50 text-xs text-[#A3A3A3] hover:text-[#F5F5F5] transition-colors"
+          >
+            {q}
           </button>
         ))}
       </div>
 
-      <div className="bg-vertex-panel border border-vertex-border rounded-xl p-4 space-y-3 min-h-[340px] max-h-[500px] overflow-y-auto">
+      {/* Conversation Thread */}
+      <div className="bg-[#080808] border border-[#242424] rounded-2xl p-5 space-y-4 min-h-[360px] max-h-[540px] overflow-y-auto">
         {messages.map((m, idx) => (
-          <div key={idx} className={`p-3 rounded-lg text-xs whitespace-pre-wrap ${m.role === "user" ? "bg-cyan-500/15 border border-cyan-500/30 ml-8" : "bg-vertex-surface border border-vertex-border mr-8"}`}>
-            <div className="flex items-center justify-between mb-1 text-[11px] text-slate-400">
-              <span className="font-semibold">{m.role === "user" ? "Operator" : "VERTEX Intelligence"}</span>
-              {m.provider && <StatusBadge status={m.provider === "ollama" ? "active" : "info"} label={m.model ? `${m.provider}: ${m.model}` : m.provider} />}
+          <div
+            key={idx}
+            className={`p-4 rounded-xl text-xs whitespace-pre-wrap leading-relaxed ${
+              m.role === "user"
+                ? "bg-[#00E5B0]/10 border border-[#00E5B0]/30 ml-10 text-[#F5F5F5]"
+                : "bg-[#111111] border border-[#242424] mr-6 text-[#E5E5E5]"
+            }`}
+          >
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                {m.role === "assistant" && <Bot className="w-3.5 h-3.5 text-[#00E5B0]" />}
+                <span className="font-mono text-[11px] uppercase tracking-wider text-[#888888]">
+                  {m.role === "user" ? "Operator" : "VERTEX Intelligence"}
+                </span>
+                {m.provider && (
+                  <StatusPill
+                    status={m.provider === "ollama" ? "accent" : "info"}
+                    label={m.model ? `${m.provider}: ${m.model}` : m.provider}
+                  />
+                )}
+              </div>
+              {m.role === "assistant" && (
+                <button
+                  type="button"
+                  onClick={() => copyText(idx, m.text)}
+                  aria-label="Copy response"
+                  className="p-1 rounded hover:bg-[#161616] text-[#737373] hover:text-[#F5F5F5]"
+                >
+                  {copiedIdx === idx ? <Check className="w-3.5 h-3.5 text-[#22C55E]" /> : <Copy className="w-3.5 h-3.5" />}
+                </button>
+              )}
             </div>
-            <div className="text-slate-200 leading-relaxed">{m.text}</div>
+            <div>{m.text}</div>
+            {m.refs && m.refs.length > 0 && (
+              <div className="mt-2 pt-2 border-t border-[#242424] text-[11px] font-mono text-[#737373]">
+                References: {m.refs.join(", ")}
+              </div>
+            )}
           </div>
         ))}
-        {loading && <div className="text-xs text-cyan-400">Querying records...</div>}
+        {loading && (
+          <div className="flex items-center justify-between bg-[#111111] border border-[#242424] rounded-xl px-4 py-3 text-xs text-[#00E5B0]">
+            <span>Querying system records and reasoning engine...</span>
+            <button
+              type="button"
+              onClick={() => abortRef.current?.abort()}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#FF4545]/20 text-[#FF4545] hover:bg-[#FF4545]/30"
+            >
+              <Square className="w-3 h-3" /> Stop
+            </button>
+          </div>
+        )}
       </div>
 
+      {/* Prompt Input */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           ask();
         }}
-        className="flex gap-2"
+        className="flex gap-2.5"
       >
         <input
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
-          placeholder="Ask about asset condition, alerts, predictions, or maintenance..."
-          className="flex-1 bg-vertex-panel border border-vertex-border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-500"
+          placeholder="Ask about machine vibration, FFT peaks, alerts, or maintenance history..."
+          className="flex-1 bg-[#111111] border border-[#242424] rounded-xl px-4 py-3 text-sm text-[#F5F5F5] placeholder-[#666666] focus:outline-none focus:border-[#00E5B0]"
         />
-        <button type="submit" disabled={loading} className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold">
-          <Send className="w-4 h-4" /> Send
+        <button
+          type="submit"
+          disabled={loading}
+          className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#00E5B0] hover:bg-[#00cca0] text-black text-sm font-semibold disabled:opacity-50"
+        >
+          <Send className="w-4 h-4" /> Ask
         </button>
       </form>
     </div>
